@@ -306,6 +306,48 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   border-color: #6a5a40;
   color: #c8c0a8;
 }
+#btn-burrow {
+  min-width: 110px;
+  min-height: 64px;
+  background: linear-gradient(180deg, #8a6a32, #4a3414);
+  border: 2px solid #d4b06a;
+  color: #ffe9b8;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#btn-burrow:disabled, #btn-burrow.off {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  background: #3a3428;
+  border-color: #6a5a40;
+  color: #c8c0a8;
+}
+#btn-burrow.aiming {
+  box-shadow: 0 0 0 3px #f3d27a;
+  background: linear-gradient(180deg, #c49840, #6a4818);
+}
+#btn-tsar {
+  min-width: 120px;
+  min-height: 64px;
+  background: linear-gradient(180deg, #6a1430, #2a0814);
+  border: 2px solid #ff6a40;
+  color: #ffd4a8;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#btn-tsar:disabled, #btn-tsar.off {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  background: #3a2428;
+  border-color: #6a5a40;
+  color: #c8c0a8;
+}
+#btn-tsar.aiming {
+  box-shadow: 0 0 0 3px #ffb080;
+  background: linear-gradient(180deg, #9a2040, #4a0c18);
+}
 
 #hud {
   flex: 0 0 auto;
@@ -413,7 +455,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     <div class="howto">
       <b>怎么玩：</b>点选自己的单位，再点空地让它们移动，点敌人进行攻击。手指短拖可以推地图（不会误触发点选），在空地上按住再拖可以框选，也可以用下方的「推图 / 框选」切换。地图更大，一共有 6 个基地，请拖动推图或点小地图查看全场。<br>
       点「建设基地」来建造。先建<b>发电厂</b>和<b>矿石精炼厂</b>，矿车会自动采矿换信用点。电力不够时生产会变慢。<br>
-      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。超级武器只会打击敌方联盟，不会误伤队友。<br>
+      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。另外你和队友还有「钻地弹」（约核弹三分之一威力，冷却 35 秒）和「沙皇氢弹」（核弹五倍威力，冷却 100 秒）；沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。这两个武器只有你和队友能用。对面的绿军和紫军会使用闪电风暴，黄军和棕军没有超级武器。超级武器只会打击敌方联盟，不会误伤队友。<br>
       <b>摧毁敌方四位对手的全部建筑才算获胜</b>，你和队友的全部建筑都没了则失败。
       <span class="disclaimer">本游戏是非官方致敬作品，不是官方《红色警戒 2》。</span>
     </div>
@@ -455,6 +497,8 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
         <button type="button" id="btn-energy">加精力</button>
         <button type="button" id="btn-nuke">核弹</button>
         <button type="button" id="btn-storm">闪电风暴</button>
+        <button type="button" id="btn-burrow">钻地弹</button>
+        <button type="button" id="btn-tsar">沙皇氢弹</button>
         <button type="button" class="iconbtn" id="btn-cancel" style="display:none">取消放置</button>
       </div>
       <div id="cmd-row"><div id="cmd-empty">点选自己的基地或单位，这里会出现指令</div></div>
@@ -508,6 +552,16 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   var STORM_TANK_DMG = 130;
   var ENERGY_GAIN = 800;
   var ENERGY_CD = 25;
+  var BURROW_CD = 35;
+  var TSAR_CD = 100;
+  var BURROW_RADIUS = 5.5 * TILE;
+  var TSAR_RADIUS = 10 * TILE;
+  var BURROW_UNIT_DMG = NUKE_UNIT_DMG / 3;
+  var BURROW_TANK_DMG = NUKE_TANK_DMG / 3;
+  var TSAR_UNIT_DMG = NUKE_UNIT_DMG * 5;
+  var TSAR_TANK_DMG = NUKE_TANK_DMG * 5;
+  var ENEMY_STORM_TEAM_A = 2;
+  var ENEMY_STORM_TEAM_B = 3;
 
   var BUILDINGS = {
     base:     { name: '建设基地', w: 3, h: 3, hp: 2600, cost: 0,    time: 0,  power: 50,  buildable: false },
@@ -586,7 +640,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   }
 
   function makeAiState(stagger) {
-    return { t: 0, buildCd: 4 + (stagger || 0), waveT: 90 + (stagger || 0) * 8, waveN: 0, defend: false, placeTries: 0 };
+    return { t: 0, buildCd: 4 + (stagger || 0), waveT: 90 + (stagger || 0) * 8, waveN: 0, defend: false, placeTries: 0, stormCd: 0, burrowCd: 0, tsarCd: 0, superRetry: 0 };
   }
 
   function enemyFactionFor(side, team) {
@@ -1114,8 +1168,10 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       time: 0,
       ended: false,
       hint: '',
-      nukeAim: false,
+      aimKind: null,
       nukeCd: 0,
+      burrowCd: 0,
+      tsarCd: 0,
       energyCd: 0,
       atkFocus: null,
       effects: []
@@ -1844,9 +1900,56 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     }
   }
 
+  function pickBlastAim(sourceTeam, radius, minHits) {
+    var i, j, b, c, n, best = null, bestN = -1;
+    minHits = minHits || 1;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || sameAlliance(b.team, sourceTeam)) continue;
+      n = 0;
+      for (j = 0; j < state.buildings.length; j++) {
+        c = state.buildings[j];
+        if (c.dead || sameAlliance(c.team, sourceTeam)) continue;
+        if (buildingHitDist(b.x, b.y, c) <= radius) n++;
+      }
+      if (n > bestN) { bestN = n; best = b; }
+    }
+    if (best && bestN >= minHits) return { x: best.x, y: best.y, hits: bestN };
+    return null;
+  }
+
+  function updateAiSupers(team, dt) {
+    var ai = state.ai[team];
+    if (!ai) return;
+    if (ai.stormCd > 0) ai.stormCd = Math.max(0, ai.stormCd - dt);
+    if (ai.burrowCd > 0) ai.burrowCd = Math.max(0, ai.burrowCd - dt);
+    if (ai.tsarCd > 0) ai.tsarCd = Math.max(0, ai.tsarCd - dt);
+    if (ai.superRetry > 0) ai.superRetry = Math.max(0, ai.superRetry - dt);
+    if (!findBase(team) || state.ended || ai.superRetry > 0) return;
+    var aim;
+    if (team === ALLY_TEAM) {
+      if (ai.t >= 160 && ai.tsarCd <= 0) {
+        aim = pickBlastAim(team, superRadius('tsar'), 3);
+        if (aim) { fireSuper(aim.x, aim.y, 'tsar', team); return; }
+        ai.superRetry = 5;
+      } else if (ai.t >= 70 && ai.burrowCd <= 0) {
+        aim = pickBlastAim(team, superRadius('burrow'), 2);
+        if (aim) { fireSuper(aim.x, aim.y, 'burrow', team); return; }
+        ai.superRetry = 5;
+      }
+    } else if (enemyCanStorm(team) && ai.t >= 80 && ai.stormCd <= 0) {
+      aim = pickBlastAim(team, superRadius('storm'), 2);
+      if (aim) { fireSuper(aim.x, aim.y, 'storm', team); return; }
+      ai.superRetry = 5;
+    }
+  }
+
   function updateAI(dt) {
     var t;
-    for (t = 1; t < TEAM_COUNT; t++) updateOneAI(t, dt);
+    for (t = 1; t < TEAM_COUNT; t++) {
+      updateOneAI(t, dt);
+      updateAiSupers(t, dt);
+    }
   }
 
   function compactDead() {
@@ -1890,7 +1993,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   function endGame(playerWon) {
     state.ended = true;
     state.mode = 'end';
-    state.nukeAim = false;
+    state.aimKind = null;
     $('end-title').textContent = playerWon ? '胜利' : '失败';
     $('end-title').className = playerWon ? 'win' : 'lose';
     $('end-msg').textContent = playerWon ? '敌方联盟的所有建筑都已被摧毁！' : '我方联盟的所有建筑都没了……再试一次吧。';
@@ -1907,6 +2010,8 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     updateUnits(dt);
     updateAI(dt);
     if (state.nukeCd > 0) state.nukeCd = Math.max(0, state.nukeCd - dt);
+    if (state.burrowCd > 0) state.burrowCd = Math.max(0, state.burrowCd - dt);
+    if (state.tsarCd > 0) state.tsarCd = Math.max(0, state.tsarCd - dt);
     if (state.energyCd > 0) state.energyCd = Math.max(0, state.energyCd - dt);
     updateEffects(dt);
     compactDead();
@@ -1924,6 +2029,13 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     for (i = 0; i < state.effects.length; i++) {
       e = state.effects[i];
       e.t += dt;
+      if (e.type === 'burrow' && e.pending && e.t >= e.dur * (e.emergeAt || 0.7)) {
+        e.pending = false;
+        applySuperDamage(e.x, e.y, 'burrow', e.sourceTeam);
+        compactDead();
+        checkVictory();
+        uiDirty = true;
+      }
       if (e.t < e.dur) live.push(e);
     }
     state.effects = live;
@@ -1937,8 +2049,12 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     return dist(wx, wy, cx, cy);
   }
 
-  function nukeBuildingsInBlast(wx, wy, radius, team) {
-    var all = [], hits = [], i, b, d, leave, newHp;
+  function enemyCanStorm(team) {
+    return team === ENEMY_STORM_TEAM_A || team === ENEMY_STORM_TEAM_B;
+  }
+
+  function blastBuildingsInTeam(wx, wy, radius, team, kind) {
+    var all = [], hits = [], i, b, d, leave, newHp, killDiv, dmgFrac, leaveFrac;
     for (i = 0; i < state.buildings.length; i++) {
       b = state.buildings[i];
       if (b.dead || b.team !== team) continue;
@@ -1947,8 +2063,11 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       if (d <= radius) hits.push({ b: b, d: d, hp: b.maxHp });
     }
     if (!hits.length) return { hit: 0, killed: 0 };
-    var maxKill = Math.ceil(hits.length / 2);
-    var capAll = Math.ceil(all.length / 2);
+    killDiv = kind === 'burrow' ? 6 : 2;
+    dmgFrac = kind === 'burrow' ? (0.55 / 3) : 0.55;
+    leaveFrac = kind === 'burrow' ? 0.7 : 0.3;
+    var maxKill = Math.ceil(hits.length / killDiv);
+    var capAll = Math.ceil(all.length / killDiv);
     if (maxKill > capAll) maxKill = capAll;
     if (maxKill >= all.length) maxKill = Math.max(0, all.length - 1);
     hits.sort(function (a, b2) {
@@ -1962,12 +2081,48 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
         destroy(b);
         killed++;
       } else {
-        leave = Math.max(1, b.maxHp * 0.3);
-        newHp = Math.max(leave, b.hp - b.maxHp * 0.55);
+        leave = Math.max(1, b.maxHp * leaveFrac);
+        newHp = Math.max(leave, b.hp - b.maxHp * dmgFrac);
         if (newHp < b.hp) b.hp = newHp;
       }
     }
     return { hit: hits.length, killed: killed };
+  }
+
+  function nukeBuildingsInBlast(wx, wy, radius, team) {
+    return blastBuildingsInTeam(wx, wy, radius, team, 'nuke');
+  }
+
+  function tsarAllianceBuildings(wx, wy, radius, sourceTeam) {
+    var all = [], hits = [], i, b, d, outside, mustLeave, maxKill, killed = 0, leave;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || sameAlliance(b.team, sourceTeam)) continue;
+      all.push(b);
+      d = buildingHitDist(wx, wy, b);
+      if (d <= radius) hits.push({ b: b, d: d, hp: b.maxHp });
+    }
+    if (!hits.length) return { hit: 0, killed: 0, left: all.length };
+    outside = all.length - hits.length;
+    mustLeave = Math.max(0, 1 - outside);
+    maxKill = hits.length - mustLeave;
+    if (maxKill < 0) maxKill = 0;
+    if (all.length - maxKill < 1) maxKill = Math.max(0, all.length - 1);
+    hits.sort(function (a, b2) {
+      if (a.d !== b2.d) return a.d - b2.d;
+      return a.hp - b2.hp;
+    });
+    for (i = 0; i < hits.length; i++) {
+      b = hits[i].b;
+      if (i < maxKill) {
+        destroy(b);
+        killed++;
+      } else {
+        leave = 1;
+        if (b.hp > leave) b.hp = leave;
+      }
+    }
+    return { hit: hits.length, killed: killed, left: all.length - killed };
   }
 
   function playerFaction() {
@@ -1977,15 +2132,63 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     return playerFaction() === 'soviet' ? 'nuke' : 'storm';
   }
   function superLabel(kind) {
-    return (kind || playerSuperType()) === 'nuke' ? '核弹' : '闪电风暴';
+    kind = kind || playerSuperType();
+    if (kind === 'storm') return '闪电风暴';
+    if (kind === 'burrow') return '钻地弹';
+    if (kind === 'tsar') return '沙皇氢弹';
+    return '核弹';
   }
   function superRadius(kind) {
-    return (kind || playerSuperType()) === 'nuke' ? NUKE_RADIUS : STORM_RADIUS;
+    kind = kind || playerSuperType();
+    if (kind === 'storm') return STORM_RADIUS;
+    if (kind === 'burrow') return BURROW_RADIUS;
+    if (kind === 'tsar') return TSAR_RADIUS;
+    return NUKE_RADIUS;
   }
   function unitBlastDamage(kind, u) {
     var tank = !!(u && u.kind !== 'b' && UNITS[u.type] && UNITS[u.type].role === 'tank');
-    if ((kind || playerSuperType()) === 'storm') return tank ? STORM_TANK_DMG : STORM_UNIT_DMG;
+    kind = kind || playerSuperType();
+    if (kind === 'storm') return tank ? STORM_TANK_DMG : STORM_UNIT_DMG;
+    if (kind === 'burrow') return tank ? BURROW_TANK_DMG : BURROW_UNIT_DMG;
+    if (kind === 'tsar') return tank ? TSAR_TANK_DMG : TSAR_UNIT_DMG;
     return tank ? NUKE_TANK_DMG : NUKE_UNIT_DMG;
+  }
+  function superCdDuration(kind) {
+    if (kind === 'burrow') return BURROW_CD;
+    if (kind === 'tsar') return TSAR_CD;
+    return NUKE_CD;
+  }
+  function playerCd(kind) {
+    if (!state) return 0;
+    if (kind === 'burrow') return state.burrowCd || 0;
+    if (kind === 'tsar') return state.tsarCd || 0;
+    return state.nukeCd || 0;
+  }
+  function setPlayerCd(kind, v) {
+    if (kind === 'burrow') state.burrowCd = v;
+    else if (kind === 'tsar') state.tsarCd = v;
+    else state.nukeCd = v;
+  }
+  function aiSuperCd(team, kind) {
+    var ai = state.ai && state.ai[team];
+    if (!ai) return 1e9;
+    if (kind === 'burrow') return ai.burrowCd || 0;
+    if (kind === 'tsar') return ai.tsarCd || 0;
+    if (kind === 'storm') return ai.stormCd || 0;
+    return 1e9;
+  }
+  function setAiSuperCd(team, kind, v) {
+    var ai = state.ai && state.ai[team];
+    if (!ai) return;
+    if (kind === 'burrow') ai.burrowCd = v;
+    else if (kind === 'tsar') ai.tsarCd = v;
+    else if (kind === 'storm') ai.stormCd = v;
+  }
+  function canUseSuper(team, kind) {
+    if (kind === 'burrow' || kind === 'tsar') return isFriendlyTeam(team);
+    if (kind === 'storm') return team === PLAYER_TEAM || enemyCanStorm(team);
+    if (kind === 'nuke') return team === PLAYER_TEAM;
+    return false;
   }
 
   function giveEnergy() {
@@ -2025,53 +2228,52 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     }
   }
 
-  function beginNukeAim() {
+  function beginSuperAim(kind) {
     if (!state || state.ended || state.mode !== 'play') return;
-    var name = superLabel();
-    if (state.nukeCd > 0) {
-      showHint(name + '冷却中，还要 ' + Math.ceil(state.nukeCd) + ' 秒', 1.8);
+    kind = kind || playerSuperType();
+    var name = superLabel(kind);
+    var cd = playerCd(kind);
+    if (cd > 0) {
+      showHint(name + '冷却中，还要 ' + Math.ceil(cd) + ' 秒', 1.8);
+      updateNukeButton();
       return;
     }
-    if (state.nukeAim) {
+    if (state.aimKind === kind) {
       cancelPlace();
       return;
     }
     state.placing = null;
-    state.nukeAim = true;
+    state.aimKind = kind;
     $('btn-cancel').style.display = '';
     $('btn-cancel').textContent = '取消发射';
     showHint('点地图选择' + name + '打击位置（可先拖动推图）', 4);
     updateNukeButton();
   }
 
-  function fireNuke(wx, wy) { return fireSuper(wx, wy, 'nuke'); }
-  function fireStorm(wx, wy) { return fireSuper(wx, wy, 'storm'); }
+  function beginNukeAim() { beginSuperAim(playerSuperType()); }
+  function beginBurrowAim() { beginSuperAim('burrow'); }
+  function beginTsarAim() { beginSuperAim('tsar'); }
 
-  function fireSuper(wx, wy, kind) {
-    if (!state || state.ended || state.mode !== 'play') return false;
-    if (state.nukeCd > 0) return false;
-    kind = kind || playerSuperType();
+  function fireNuke(wx, wy) { return fireSuper(wx, wy, 'nuke', PLAYER_TEAM); }
+  function fireStorm(wx, wy) { return fireSuper(wx, wy, 'storm', PLAYER_TEAM); }
+  function fireBurrow(wx, wy) { return fireSuper(wx, wy, 'burrow', PLAYER_TEAM); }
+  function fireTsar(wx, wy) { return fireSuper(wx, wy, 'tsar', PLAYER_TEAM); }
+
+  function burrowStartPoint(wx, wy, team) {
+    var base = findBase(team);
+    var ang = base ? Math.atan2(wy - base.y, wx - base.x) : -Math.PI / 2;
+    var gap = 230;
+    return { x: wx - Math.cos(ang) * gap, y: wy - Math.sin(ang) * gap };
+  }
+
+  function applySuperDamage(wx, wy, kind, sourceTeam) {
     var radius = superRadius(kind);
-    var name = superLabel(kind);
-    if (!state.effects) state.effects = [];
-    if (kind === 'storm') {
-      state.effects.push({ type: 'storm', x: wx, y: wy, t: 0, dur: 1.8, r: radius, seed: (wx * 13 + wy * 7 + state.time * 100) | 0 });
-    } else {
-      state.effects.push({ type: 'mushroom', x: wx, y: wy, t: 0, dur: 2.6, r: radius });
-    }
-    state.nukeCd = NUKE_CD;
-    state.nukeAim = false;
-    $('btn-cancel').style.display = 'none';
-    $('btn-cancel').textContent = '取消放置';
-    showHint(name + '已发射', 2);
-    try {
-      if (kind === 'storm') { beep(880, 0.12, 'square', 0.05); beep(240, 0.28, 'sawtooth', 0.045); }
-      else { beep(90, 0.35, 'sawtooth', 0.07); beep(180, 0.45, 'triangle', 0.05); }
-    } catch (errN) {}
     var i, u, d, fall, dmg, tankHits = 0, tankDmg = 0, t, r, hit = 0, killed = 0;
+    var friendHit = 0, friendKilled = 0, left = 0;
+    if (sourceTeam == null) sourceTeam = PLAYER_TEAM;
     for (i = 0; i < state.units.length; i++) {
       u = state.units[i];
-      if (u.dead || isFriendlyTeam(u.team)) continue;
+      if (u.dead || sameAlliance(u.team, sourceTeam)) continue;
       d = dist(u.x, u.y, wx, wy);
       if (d > radius) continue;
       fall = 1 - (d / radius) * 0.45;
@@ -2079,19 +2281,85 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       if (UNITS[u.type] && UNITS[u.type].role === 'tank') { tankHits++; tankDmg += dmg; }
       applyDamage(u, dmg);
     }
-    for (t = 2; t < TEAM_COUNT; t++) {
-      r = nukeBuildingsInBlast(wx, wy, radius, t);
-      hit += r.hit;
-      killed += r.killed;
+    if (kind === 'tsar') {
+      r = tsarAllianceBuildings(wx, wy, radius, sourceTeam);
+      hit = r.hit;
+      killed = r.killed;
+      left = r.left;
+    } else {
+      for (t = 0; t < TEAM_COUNT; t++) {
+        if (sameAlliance(t, sourceTeam)) continue;
+        r = blastBuildingsInTeam(wx, wy, radius, t, kind);
+        hit += r.hit;
+        killed += r.killed;
+      }
     }
-    compactDead();
-    checkVictory();
-    uiDirty = true;
-    updateNukeButton();
-    return { kind: kind, hit: hit, killed: killed, playerHit: 0, playerKilled: 0, allyHit: 0, tankHits: tankHits, tankDmg: tankDmg, radius: radius };
+    for (i = 0; i < state.buildings.length; i++) {
+      if (!state.buildings[i].dead && sameAlliance(state.buildings[i].team, sourceTeam)) {
+        /* friendly buildings are never targeted */
+      }
+    }
+    for (i = 0; i < state.units.length; i++) {
+      if (state.units[i].dead && sameAlliance(state.units[i].team, sourceTeam)) friendKilled++;
+    }
+    return { kind: kind, hit: hit, killed: killed, left: left, playerHit: friendHit, playerKilled: 0, allyHit: 0, tankHits: tankHits, tankDmg: tankDmg, radius: radius, sourceTeam: sourceTeam };
   }
 
-  function updateOneSuperButton(btn, readyLabel) {
+  function fireSuper(wx, wy, kind, sourceTeam) {
+    if (!state || state.ended || state.mode !== 'play') return false;
+    kind = kind || playerSuperType();
+    if (sourceTeam == null) sourceTeam = PLAYER_TEAM;
+    if (!canUseSuper(sourceTeam, kind)) return false;
+    if (sourceTeam === PLAYER_TEAM) {
+      if (playerCd(kind) > 0) return false;
+    } else if (aiSuperCd(sourceTeam, kind) > 0) {
+      return false;
+    }
+    var radius = superRadius(kind);
+    var name = superLabel(kind);
+    var start, result = { kind: kind, hit: 0, killed: 0, pending: false, radius: radius, sourceTeam: sourceTeam };
+    if (!state.effects) state.effects = [];
+    if (kind === 'storm') {
+      state.effects.push({ type: 'storm', x: wx, y: wy, t: 0, dur: 1.8, r: radius, seed: (wx * 13 + wy * 7 + state.time * 100) | 0 });
+    } else if (kind === 'burrow') {
+      start = burrowStartPoint(wx, wy, sourceTeam);
+      state.effects.push({ type: 'burrow', x: wx, y: wy, sx: start.x, sy: start.y, t: 0, dur: 2.5, r: radius, sourceTeam: sourceTeam, pending: true, emergeAt: 0.7 });
+      result.pending = true;
+    } else if (kind === 'tsar') {
+      state.effects.push({ type: 'mushroom', x: wx, y: wy, t: 0, dur: 3.8, r: radius, heavy: true });
+    } else {
+      state.effects.push({ type: 'mushroom', x: wx, y: wy, t: 0, dur: 2.6, r: radius, heavy: false });
+    }
+    if (sourceTeam === PLAYER_TEAM) {
+      setPlayerCd(kind, superCdDuration(kind));
+      state.aimKind = null;
+      $('btn-cancel').style.display = 'none';
+      $('btn-cancel').textContent = '取消放置';
+      showHint(name + '已发射', 2);
+    } else if (sourceTeam === ALLY_TEAM) {
+      setAiSuperCd(sourceTeam, kind, superCdDuration(kind));
+      showHint('队友发射了' + name, 2.4);
+    } else {
+      setAiSuperCd(sourceTeam, kind, superCdDuration(kind));
+      showHint(teamName(sourceTeam) + '发射了' + name, 2.4);
+    }
+    try {
+      if (kind === 'storm') { beep(880, 0.12, 'square', 0.05); beep(240, 0.28, 'sawtooth', 0.045); }
+      else if (kind === 'burrow') { beep(140, 0.18, 'square', 0.05); beep(90, 0.3, 'sawtooth', 0.04); }
+      else if (kind === 'tsar') { beep(60, 0.5, 'sawtooth', 0.08); beep(140, 0.6, 'triangle', 0.06); }
+      else { beep(90, 0.35, 'sawtooth', 0.07); beep(180, 0.45, 'triangle', 0.05); }
+    } catch (errN) {}
+    if (!result.pending) {
+      result = applySuperDamage(wx, wy, kind, sourceTeam);
+      compactDead();
+      checkVictory();
+    }
+    uiDirty = true;
+    updateNukeButton();
+    return result;
+  }
+
+  function updateOneSuperButton(btn, readyLabel, kind) {
     if (!btn) return;
     if (!state || state.ended || state.mode === 'menu') {
       btn.disabled = true;
@@ -2099,14 +2367,16 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       btn.textContent = readyLabel;
       return;
     }
-    if (state.nukeCd > 0) {
+    var cd = playerCd(kind);
+    var aiming = state.aimKind === kind;
+    if (cd > 0) {
       btn.disabled = true;
       btn.className = 'off';
-      btn.textContent = readyLabel + ' ' + Math.ceil(state.nukeCd) + '秒';
+      btn.textContent = readyLabel + ' ' + Math.ceil(cd) + '秒';
     } else {
       btn.disabled = state.mode !== 'play';
-      btn.className = state.nukeAim ? 'aiming' : '';
-      btn.textContent = state.nukeAim ? '点地图发射' : readyLabel;
+      btn.className = aiming ? 'aiming' : '';
+      btn.textContent = aiming ? '点地图发射' : readyLabel;
     }
   }
 
@@ -2114,10 +2384,16 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     var typ = (state && state.mode !== 'menu') ? playerSuperType() : null;
     var btnNuke = $('btn-nuke');
     var btnStorm = $('btn-storm');
+    var btnBurrow = $('btn-burrow');
+    var btnTsar = $('btn-tsar');
     if (btnNuke) btnNuke.style.display = typ === 'nuke' ? '' : 'none';
     if (btnStorm) btnStorm.style.display = typ === 'storm' ? '' : 'none';
-    updateOneSuperButton(btnNuke, '核弹');
-    updateOneSuperButton(btnStorm, '闪电风暴');
+    if (btnBurrow) btnBurrow.style.display = '';
+    if (btnTsar) btnTsar.style.display = '';
+    updateOneSuperButton(btnNuke, '核弹', 'nuke');
+    updateOneSuperButton(btnStorm, '闪电风暴', 'storm');
+    updateOneSuperButton(btnBurrow, '钻地弹', 'burrow');
+    updateOneSuperButton(btnTsar, '沙皇氢弹', 'tsar');
     updateEnergyButton();
   }
 
@@ -2249,8 +2525,8 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
 
   function handleTap(wx, wy, isRight) {
     if (state.mode !== 'play' || state.ended) return;
-    if (state.nukeAim && !state.placing) {
-      fireSuper(wx, wy);
+    if (state.aimKind && !state.placing) {
+      fireSuper(wx, wy, state.aimKind, PLAYER_TEAM);
       return;
     }
     if (state.placing) {
@@ -2348,7 +2624,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
 
   function onPointerMove(e) {
     if (!state || !state.pointer.down) {
-      if (state && (state.placing || state.nukeAim) && e.target === canvas) {
+      if (state && (state.placing || state.aimKind) && e.target === canvas) {
         var w = screenToWorld(e.clientX, e.clientY);
         state.pointer.hover = w;
       }
@@ -2358,7 +2634,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (e.pointerType === 'touch') e.preventDefault();
     state.pointer.x = e.clientX;
     state.pointer.y = e.clientY;
-    if (state && (state.placing || state.nukeAim)) {
+    if (state && (state.placing || state.aimKind)) {
       try { state.pointer.hover = screenToWorld(e.clientX, e.clientY); } catch (errH) {}
     }
     if (state.pointer.mode === 'mini') {
@@ -2372,13 +2648,13 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (state.pointer.mode === 'pending') {
       var wantBox = state.inputMode === 'box' || (elapsed >= HOLD_BOX_MS && state.inputMode === 'pan');
       if (moved > TAP_PX) {
-        if (wantBox && !state.placing && !state.nukeAim) {
+        if (wantBox && !state.placing && !state.aimKind) {
           state.pointer.mode = 'box';
           state.pointer.held = true;
         } else {
           state.pointer.mode = 'pan';
         }
-      } else if (elapsed >= HOLD_BOX_MS && state.inputMode === 'pan' && !state.placing && !state.nukeAim) {
+      } else if (elapsed >= HOLD_BOX_MS && state.inputMode === 'pan' && !state.placing && !state.aimKind) {
         state.pointer.held = true;
         showHint('拖动即可框选', 0.8);
       }
@@ -2483,7 +2759,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
           return function () {
             if (!canAfford(0, BUILDINGS[type].cost)) { showHint('信用点不足', 1.5); return; }
             state.placing = type;
-            state.nukeAim = false;
+            state.aimKind = null;
             $('btn-cancel').style.display = '';
             $('btn-cancel').textContent = '取消放置';
             showHint('点地图放置' + BUILDINGS[type].name + '（靠近已有建筑）', 3);
@@ -3093,22 +3369,29 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   }
 
   function drawNukeGhost() {
-    if (!state.nukeAim) return;
-    var kind = playerSuperType();
+    if (!state.aimKind) return;
+    var kind = state.aimKind;
     var radius = superRadius(kind);
     var hx = state.pointer && state.pointer.hover ? state.pointer.hover.x : (state.camX + viewW / 2);
     var hy = state.pointer && state.pointer.hover ? state.pointer.hover.y : (state.camY + viewH / 2);
     var sx = hx - state.camX;
     var sy = hy - state.camY;
+    var label = superLabel(kind) + '落点';
     ctx.save();
     if (kind === 'storm') {
       ctx.fillStyle = 'rgba(80,170,255,0.16)';
       ctx.strokeStyle = 'rgba(180,230,255,0.95)';
+    } else if (kind === 'burrow') {
+      ctx.fillStyle = 'rgba(160,110,40,0.18)';
+      ctx.strokeStyle = 'rgba(230,190,110,0.95)';
+    } else if (kind === 'tsar') {
+      ctx.fillStyle = 'rgba(255,40,20,0.2)';
+      ctx.strokeStyle = 'rgba(255,160,80,0.95)';
     } else {
       ctx.fillStyle = 'rgba(255,80,30,0.16)';
       ctx.strokeStyle = 'rgba(255,200,80,0.9)';
     }
-    ctx.lineWidth = 2;
+    ctx.lineWidth = kind === 'tsar' ? 3 : 2;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
     ctx.arc(sx, sy, radius, 0, Math.PI * 2);
@@ -3122,11 +3405,24 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       ctx.strokeStyle = 'rgba(230,250,255,0.95)';
       ctx.lineWidth = 2;
       drawLightningBolt(sx, sy - 46, sx, sy + 8, 7, 10, 11 + (nowMs() / 80) % 20);
+    } else if (kind === 'burrow') {
+      ctx.strokeStyle = 'rgba(180,130,60,0.8)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(sx - 18, sy + 10);
+      ctx.lineTo(sx + 4, sy - 16);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(210,160,80,0.95)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.fillStyle = kind === 'storm' ? 'rgba(200,235,255,0.95)' : 'rgba(255,220,100,0.95)';
+    ctx.fillStyle = kind === 'storm' ? 'rgba(200,235,255,0.95)' : (kind === 'tsar' ? 'rgba(255,200,140,0.95)' : 'rgba(255,220,100,0.95)');
     ctx.font = 'bold 16px system-ui,sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(kind === 'storm' ? '闪电风暴落点' : '核弹落点', sx, sy - radius - 10);
+    ctx.fillText(label, sx, sy - radius - 10);
     ctx.restore();
   }
 
@@ -3196,69 +3492,218 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     ctx.restore();
   }
 
-  function drawEffects() {
-    if (!state.effects) return;
-    var i, e, p, sx, sy, fade, fb, stemH, stemW, capY, capR;
-    for (i = 0; i < state.effects.length; i++) {
-      e = state.effects[i];
-      if (e.type === 'storm') { drawStormEffect(e); continue; }
-      if (e.type !== 'mushroom') continue;
-      p = e.t / e.dur;
-      sx = e.x - state.camX;
-      sy = e.y - state.camY;
+  function drawBurrowEffect(e) {
+    var p = e.t / e.dur;
+    var emerge = e.emergeAt || 0.7;
+    var sx, sy, x, y, q, travel, i, ang, dust, sink, bodyH, bodyW;
+    ctx.save();
+    if (p < 0.24) {
+      q = p / 0.24;
+      x = e.sx - state.camX;
+      y = e.sy - state.camY;
+      sink = q * 22;
+      ctx.fillStyle = 'rgba(40,28,14,' + (0.45 + q * 0.35) + ')';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 6, 16 + q * 10, 7 + q * 3, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.save();
-      if (p < 0.14) {
-        ctx.fillStyle = 'rgba(255,255,230,' + (0.72 * (1 - p / 0.14)) + ')';
-        ctx.beginPath();
-        ctx.arc(sx, sy, e.r * (0.5 + p * 5), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (p < 0.55) {
-        ctx.strokeStyle = 'rgba(255,220,150,' + (0.85 * (1 - p / 0.55)) + ')';
-        ctx.lineWidth = 6 * (1 - p);
-        ctx.beginPath();
-        ctx.arc(sx, sy, e.r * (0.28 + p * 1.25), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      fade = p > 0.55 ? 1 - (p - 0.55) / 0.45 : 1;
-      fb = e.r * (0.2 + Math.min(p, 0.4) * 0.7);
-      ctx.fillStyle = 'rgba(255,240,200,' + (0.85 * fade) + ')';
+      ctx.translate(x, y - 18 + sink);
+      ctx.rotate(-0.9 + q * 0.5);
+      bodyH = 28 * (1 - q * 0.55);
+      bodyW = 8 * (1 - q * 0.25);
+      ctx.fillStyle = '#8a8f7a';
       ctx.beginPath();
-      ctx.arc(sx, sy - p * 40, fb * 0.55, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,140,40,' + (0.8 * fade) + ')';
-      ctx.beginPath();
-      ctx.arc(sx, sy - p * 40, fb * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      stemH = e.r * (0.35 + p * 0.7);
-      stemW = e.r * 0.13;
-      ctx.fillStyle = 'rgba(80,70,65,' + (0.58 * fade) + ')';
-      ctx.beginPath();
-      ctx.moveTo(sx - stemW, sy);
-      ctx.lineTo(sx - stemW * 0.6, sy - stemH);
-      ctx.lineTo(sx + stemW * 0.6, sy - stemH);
-      ctx.lineTo(sx + stemW, sy);
+      ctx.moveTo(0, -bodyH);
+      ctx.lineTo(bodyW, bodyH * 0.2);
+      ctx.lineTo(0, bodyH * 0.45);
+      ctx.lineTo(-bodyW, bodyH * 0.2);
       ctx.closePath();
       ctx.fill();
-      capY = sy - stemH;
-      capR = e.r * (0.22 + Math.min(p, 0.7) * 0.38);
-      ctx.save();
-      ctx.translate(sx, capY);
-      ctx.scale(1.35, 0.7);
-      ctx.fillStyle = 'rgba(90,85,80,' + (0.65 * fade) + ')';
+      ctx.fillStyle = '#c9b070';
       ctx.beginPath();
-      ctx.arc(0, 0, capR, 0, Math.PI * 2);
+      ctx.moveTo(0, -bodyH);
+      ctx.lineTo(4, -bodyH * 0.35);
+      ctx.lineTo(-4, -bodyH * 0.35);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
-      ctx.save();
-      ctx.translate(sx, capY + capR * 0.18);
-      ctx.scale(1.2, 0.35);
-      ctx.fillStyle = 'rgba(255,110,30,' + (0.48 * fade) + ')';
+      for (i = 0; i < 5; i++) {
+        ang = hashed(3 + i * 4) * Math.PI * 2;
+        dust = 8 + q * 16;
+        ctx.fillStyle = 'rgba(150,110,60,' + (0.55 * (1 - q)) + ')';
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(ang) * dust, y + 4 + Math.sin(ang) * 6, 3 + q * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (p >= 0.16 && p < emerge) {
+      travel = (p - 0.16) / (emerge - 0.16);
+      x = e.sx + (e.x - e.sx) * travel;
+      y = e.sy + (e.y - e.sy) * travel;
+      sx = x - state.camX;
+      sy = y - state.camY;
+      ctx.fillStyle = 'rgba(60,40,18,' + (0.22 + 0.12 * Math.sin(p * 40)) + ')';
       ctx.beginPath();
-      ctx.arc(0, 0, capR, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy + 4, 22, 9, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
-      ctx.restore();
+      ctx.fillStyle = 'rgba(130,90,45,0.7)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 16 + Math.sin(p * 50) * 3, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(90,60,28,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 3, 10, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(50,32,12,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx - 18, sy + 2);
+      ctx.lineTo(sx - 4, sy + 6);
+      ctx.lineTo(sx + 10, sy + 1);
+      ctx.stroke();
+      if ((Math.floor(p * 20) % 2) === 0) {
+        ctx.fillStyle = 'rgba(160,120,70,0.45)';
+        ctx.beginPath();
+        ctx.arc(sx + 8, sy - 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (p >= emerge) {
+      q = (p - emerge) / (1 - emerge);
+      sx = e.x - state.camX;
+      sy = e.y - state.camY;
+      if (q < 0.28) {
+        ctx.fillStyle = 'rgba(90,60,28,' + (0.7 * (1 - q / 0.28)) + ')';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy + 8, 18 + q * 40, 10 + q * 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(sx, sy - 8 - q * 26);
+        ctx.rotate(-0.2);
+        ctx.fillStyle = '#9aa080';
+        ctx.beginPath();
+        ctx.moveTo(0, -16);
+        ctx.lineTo(7, 8);
+        ctx.lineTo(-7, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      if (q < 0.45) {
+        ctx.fillStyle = 'rgba(255,230,180,' + (0.7 * (1 - q / 0.45)) + ')';
+        ctx.beginPath();
+        ctx.arc(sx, sy, e.r * (0.25 + q * 1.6), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(255,170,80,' + (0.8 * (1 - q)) + ')';
+      ctx.lineWidth = 5 * (1 - q);
+      ctx.beginPath();
+      ctx.arc(sx, sy, e.r * (0.2 + q * 0.95), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,140,40,' + (0.75 * (1 - q)) + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy - q * 16, e.r * (0.18 + (1 - q) * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(40,28,16,' + (0.28 * (1 - q)) + ')';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 10, e.r * 0.55, e.r * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawMushroomEffect(e) {
+    var p = e.t / e.dur;
+    var sx = e.x - state.camX;
+    var sy = e.y - state.camY;
+    var heavy = !!e.heavy;
+    var fade, fb, stemH, stemW, capY, capR, flash, lift, i, ang;
+    var scale = heavy ? 1.85 : 1;
+    ctx.save();
+    flash = heavy ? 0.18 : 0.14;
+    if (p < flash) {
+      ctx.fillStyle = 'rgba(255,255,' + (heavy ? '210' : '230') + ',' + ((heavy ? 0.88 : 0.72) * (1 - p / flash)) + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy, e.r * (0.5 + p * (heavy ? 7 : 5)) * (heavy ? 1.15 : 1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (p < 0.55) {
+      ctx.strokeStyle = 'rgba(255,' + (heavy ? '180,90' : '220,150') + ',' + (0.85 * (1 - p / 0.55)) + ')';
+      ctx.lineWidth = (heavy ? 10 : 6) * (1 - p);
+      ctx.beginPath();
+      ctx.arc(sx, sy, e.r * (0.28 + p * (heavy ? 1.55 : 1.25)), 0, Math.PI * 2);
+      ctx.stroke();
+      if (heavy) {
+        ctx.strokeStyle = 'rgba(255,80,20,' + (0.55 * (1 - p / 0.55)) + ')';
+        ctx.lineWidth = 4 * (1 - p);
+        ctx.beginPath();
+        ctx.arc(sx, sy, e.r * (0.5 + p * 1.7), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    fade = p > 0.55 ? 1 - (p - 0.55) / 0.45 : 1;
+    lift = p * (heavy ? 70 : 40);
+    fb = e.r * (0.2 + Math.min(p, 0.4) * 0.7) * scale;
+    ctx.fillStyle = 'rgba(255,240,200,' + ((heavy ? 0.95 : 0.85) * fade) + ')';
+    ctx.beginPath();
+    ctx.arc(sx, sy - lift, fb * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,' + (heavy ? '90,20' : '140,40') + ',' + ((heavy ? 0.88 : 0.8) * fade) + ')';
+    ctx.beginPath();
+    ctx.arc(sx, sy - lift, fb * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    stemH = e.r * (0.35 + p * 0.7) * (heavy ? 1.55 : 1);
+    stemW = e.r * (heavy ? 0.2 : 0.13);
+    ctx.fillStyle = 'rgba(' + (heavy ? '50,30,28' : '80,70,65') + ',' + ((heavy ? 0.7 : 0.58) * fade) + ')';
+    ctx.beginPath();
+    ctx.moveTo(sx - stemW, sy);
+    ctx.lineTo(sx - stemW * 0.6, sy - stemH);
+    ctx.lineTo(sx + stemW * 0.6, sy - stemH);
+    ctx.lineTo(sx + stemW, sy);
+    ctx.closePath();
+    ctx.fill();
+    capY = sy - stemH;
+    capR = e.r * (0.22 + Math.min(p, 0.7) * 0.38) * (heavy ? 1.7 : 1);
+    ctx.save();
+    ctx.translate(sx, capY);
+    ctx.scale(heavy ? 1.55 : 1.35, heavy ? 0.78 : 0.7);
+    ctx.fillStyle = 'rgba(' + (heavy ? '70,40,36' : '90,85,80') + ',' + ((heavy ? 0.78 : 0.65) * fade) + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, capR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(sx, capY + capR * 0.18);
+    ctx.scale(heavy ? 1.4 : 1.2, heavy ? 0.42 : 0.35);
+    ctx.fillStyle = 'rgba(255,' + (heavy ? '80,16' : '110,30') + ',' + ((heavy ? 0.62 : 0.48) * fade) + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, capR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (heavy) {
+      ctx.fillStyle = 'rgba(20,8,6,' + (0.32 * fade) + ')';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 16, e.r * 0.95, e.r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      for (i = 0; i < 6; i++) {
+        ang = i * (Math.PI / 3) + p * 0.4;
+        ctx.fillStyle = 'rgba(255,120,40,' + (0.28 * fade) + ')';
+        ctx.beginPath();
+        ctx.arc(sx + Math.cos(ang) * capR * 0.9, capY + Math.sin(ang) * capR * 0.25, 10 * fade, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawEffects() {
+    if (!state.effects) return;
+    var i, e;
+    for (i = 0; i < state.effects.length; i++) {
+      e = state.effects[i];
+      if (e.type === 'storm') drawStormEffect(e);
+      else if (e.type === 'burrow') drawBurrowEffect(e);
+      else if (e.type === 'mushroom') drawMushroomEffect(e);
     }
   }
 
@@ -3301,14 +3746,14 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       if (!state || state.mode === 'menu') return;
       if (e.key === 'p' || e.key === 'P') togglePause();
       if (e.key === 'Escape' && state.mode === 'pause') setPaused(false);
-      if (e.key === 'Escape' && (state.placing || state.nukeAim)) cancelPlace();
+      if (e.key === 'Escape' && (state.placing || state.aimKind)) cancelPlace();
     });
   }
 
   function cancelPlace() {
     if (!state) return;
     state.placing = null;
-    state.nukeAim = false;
+    state.aimKind = null;
     $('btn-cancel').style.display = 'none';
     $('btn-cancel').textContent = '取消放置';
     hideHint();
@@ -3371,6 +3816,8 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     $('btn-resume-big').addEventListener('click', function () { ensureAudio(); setPaused(false); });
     $('btn-nuke').addEventListener('click', function () { ensureAudio(); beginNukeAim(); });
     $('btn-storm').addEventListener('click', function () { ensureAudio(); beginNukeAim(); });
+    $('btn-burrow').addEventListener('click', function () { ensureAudio(); beginBurrowAim(); });
+    $('btn-tsar').addEventListener('click', function () { ensureAudio(); beginTsarAim(); });
     $('btn-energy').addEventListener('click', function () { ensureAudio(); giveEnergy(); });
     $('btn-restart').addEventListener('click', function () { ensureAudio(); confirmRestart(); });
     $('btn-tech').addEventListener('click', function () {
@@ -3448,8 +3895,18 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     destroy: destroy,
     fireNuke: fireNuke,
     fireStorm: fireStorm,
+    fireBurrow: fireBurrow,
+    fireTsar: fireTsar,
     fireSuper: fireSuper,
     beginNukeAim: beginNukeAim,
+    beginSuperAim: beginSuperAim,
+    beginBurrowAim: beginBurrowAim,
+    beginTsarAim: beginTsarAim,
+    applySuperDamage: applySuperDamage,
+    canUseSuper: canUseSuper,
+    enemyCanStorm: enemyCanStorm,
+    playerCd: playerCd,
+    unitBlastDamage: unitBlastDamage,
     giveEnergy: giveEnergy,
     playerSuperType: playerSuperType,
     setPaused: setPaused,
@@ -3464,7 +3921,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     teamColor: teamColor,
     teamName: teamName,
     astar: function (sx, sy, tx, ty, fly) { return astar(state.map, sx, sy, tx, ty, fly); },
-    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD }
+    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD, BURROW_CD: BURROW_CD, TSAR_CD: TSAR_CD, BURROW_RADIUS: BURROW_RADIUS, TSAR_RADIUS: TSAR_RADIUS, BURROW_UNIT_DMG: BURROW_UNIT_DMG, BURROW_TANK_DMG: BURROW_TANK_DMG, TSAR_UNIT_DMG: TSAR_UNIT_DMG, TSAR_TANK_DMG: TSAR_TANK_DMG, ENEMY_STORM_TEAM_A: ENEMY_STORM_TEAM_A, ENEMY_STORM_TEAM_B: ENEMY_STORM_TEAM_B }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
