@@ -1,0 +1,3475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>红警小战 · 升级版</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1a12;
+  color: #e8e4d8;
+  font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#app { width: 100%; height: 100%; position: relative; }
+button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+
+/* Start */
+#start-screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(40,80,160,0.35), transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(140,30,30,0.35), transparent 50%),
+    linear-gradient(160deg, #0c1810 0%, #132416 50%, #1a120c 100%);
+  overflow: auto;
+  touch-action: pan-y;
+  z-index: 20;
+}
+#start-screen h1 {
+  font-size: clamp(32px, 7vw, 52px);
+  letter-spacing: 0.12em;
+  color: #f3d27a;
+  text-shadow: 0 2px 0 #5a3a10, 0 6px 18px rgba(0,0,0,0.5);
+  margin-bottom: 6px;
+}
+.subtitle { color: #9aaa8a; margin-bottom: 18px; font-size: 16px; }
+.disclaimer { display: block; margin-top: 10px; color: #9aaa8a; font-size: 13px; line-height: 1.6; }
+.legend {
+  max-width: 560px; width: 100%;
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: -8px 0 18px; font-size: 13px; color: #d8dcc8;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: rgba(0,0,0,0.28); border-radius: 999px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.35); }
+.howto {
+  max-width: 560px; width: 100%;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(243,210,122,0.25);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+  color: #d8dcc8;
+}
+.howto b { color: #f3d27a; }
+.factions { display: flex; gap: 14px; width: 100%; max-width: 560px; margin-bottom: 18px; }
+.faction {
+  flex: 1;
+  min-height: 96px;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.faction small { font-size: 13px; font-weight: 500; letter-spacing: 0; opacity: 0.85; }
+.faction.allied { background: linear-gradient(180deg, #2b5cb0, #1a3a78); }
+.faction.soviet { background: linear-gradient(180deg, #b03028, #6e1612); }
+.faction.picked { box-shadow: 0 0 0 3px #f3d27a, 0 8px 20px rgba(0,0,0,0.35); border-color: #f3d27a; }
+#btn-start {
+  width: 100%; max-width: 560px;
+  min-height: 64px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #e8c25a, #b88820);
+  color: #2a1c06;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  box-shadow: 0 6px 0 #6a4a10;
+}
+#btn-start:active { transform: translateY(2px); box-shadow: 0 4px 0 #6a4a10; }
+
+/* Game chrome */
+#game-ui {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  background: #0a140e;
+}
+#topbar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  min-height: 56px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px 10px;
+  padding-left: calc(10px + env(safe-area-inset-left, 0px));
+  padding-right: calc(10px + env(safe-area-inset-right, 0px));
+  background: linear-gradient(180deg, #1c2a20, #141e18);
+  border-bottom: 2px solid #3a4a30;
+  z-index: 5;
+}
+.stat {
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 72px;
+  padding: 2px 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.stat .lab { font-size: 11px; color: #8a9a80; line-height: 1.1; }
+.stat .val { font-size: 18px; font-weight: 700; color: #f3d27a; line-height: 1.2; }
+.stat.power .val { color: #8fd18f; }
+.stat.power.low .val { color: #ff8866; }
+#sel-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: #d0d8c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 6px;
+}
+.iconbtn {
+  flex: 0 0 auto;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid #4a5a40;
+  background: #243028;
+  color: #e8e4d8;
+  font-size: 14px;
+  font-weight: 700;
+}
+.iconbtn:active { background: #345038; }
+.iconbtn.on { background: #3a5a28; border-color: #f3d27a; color: #f3d27a; }
+.iconbtn.warn { background: #4a2820; }
+
+#stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #16351c;
+}
+#cv {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  touch-action: none;
+}
+#minimap {
+  position: absolute;
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  top: 8px;
+  width: 132px;
+  height: 100px;
+  border: 2px solid rgba(243,210,122,0.7);
+  border-radius: 6px;
+  background: #0a180e;
+  z-index: 3;
+  touch-action: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+}
+#hint {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.55);
+  color: #f3d27a;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  pointer-events: none;
+  z-index: 4;
+  max-width: 70%;
+  text-align: center;
+  display: none;
+}
+#pause-mask {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 6;
+  font-size: 28px;
+  font-weight: 800;
+  color: #f3d27a;
+  letter-spacing: 0.2em;
+  pointer-events: auto;
+}
+#pause-mask .pause-title { margin-bottom: 6px; text-shadow: 0 2px 8px #000; }
+#btn-resume-big {
+  min-width: 220px;
+  min-height: 64px;
+  margin-top: 16px;
+  padding: 0 24px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  border-radius: 16px;
+  border: 3px solid #f3d27a;
+  background: linear-gradient(180deg, #3a8a48, #226830);
+  color: #f3ffe8;
+  box-shadow: 0 6px 0 #145022;
+}
+#btn-resume-big:active { transform: translateY(2px); box-shadow: 0 4px 0 #145022; }
+.iconbtn.pause-btn {
+  min-width: 72px;
+  background: #4a3a18;
+  border-color: #c9a84c;
+  color: #f3d27a;
+  font-size: 16px;
+}
+.iconbtn.resume-btn {
+  min-width: 72px;
+  background: #2a6a38;
+  border-color: #8fd18f;
+  color: #e8ffe8;
+  font-size: 16px;
+}
+.iconbtn.pause-btn:disabled,
+.iconbtn.resume-btn:disabled {
+  opacity: 0.38;
+  filter: grayscale(0.35);
+  background: #243028;
+  border-color: #4a5a40;
+  color: #9aaa90;
+}
+#btn-nuke {
+  min-width: 92px;
+  min-height: 60px;
+  background: linear-gradient(180deg, #8a2018, #5a1010);
+  border: 2px solid #e8a040;
+  color: #f3d27a;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+#btn-nuke:disabled, #btn-nuke.off {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  background: #3a2824;
+  border-color: #6a5a40;
+  color: #c8c0a8;
+}
+#btn-nuke.aiming {
+  box-shadow: 0 0 0 3px #f3d27a;
+  background: linear-gradient(180deg, #c04028, #7a1810);
+}
+#btn-storm {
+  min-width: 108px;
+  min-height: 60px;
+  background: linear-gradient(180deg, #3a70d0, #1a3a88);
+  border: 2px solid #9ad4ff;
+  color: #eef6ff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#btn-storm:disabled, #btn-storm.off {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  background: #243044;
+  border-color: #5a6a80;
+  color: #b8c0c8;
+}
+#btn-storm.aiming {
+  box-shadow: 0 0 0 3px #c8e8ff;
+  background: linear-gradient(180deg, #5a98f0, #2450b0);
+}
+#btn-energy {
+  min-width: 100px;
+  min-height: 60px;
+  background: linear-gradient(180deg, #e0c060, #a88428);
+  border: 2px solid #f3d27a;
+  color: #1a1408;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+#btn-energy:disabled, #btn-energy.off {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  background: #3a3828;
+  border-color: #6a5a40;
+  color: #c8c0a8;
+}
+
+#hud {
+  flex: 0 0 auto;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(10px + env(safe-area-inset-left, 0px));
+  padding-right: calc(10px + env(safe-area-inset-right, 0px));
+  background: linear-gradient(180deg, #141e18, #1c2a20);
+  border-top: 2px solid #3a4a30;
+  z-index: 5;
+}
+#cmd-row, #mode-row {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+}
+.cmd {
+  min-height: 60px;
+  min-width: 64px;
+  flex: 1 1 72px;
+  max-width: 160px;
+  border-radius: 12px;
+  border: 2px solid #3a4e38;
+  background: #1e2c22;
+  color: #e8e4d8;
+  padding: 4px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.cmd .cost { font-size: 11px; color: #f3d27a; font-weight: 600; }
+.cmd:active { background: #2a4030; }
+.cmd:disabled, .cmd.off {
+  opacity: 0.4;
+  filter: grayscale(0.4);
+}
+.cmd.needpower { border-color: #c06040; color: #ffb0a0; }
+.cmd.building { border-color: #6a9ad0; }
+.cmd.unit { border-color: #8aaa50; }
+.cmd.tech { border-color: #c9a84c; }
+#cmd-empty {
+  color: #8a9a80;
+  font-size: 14px;
+  padding: 8px 4px;
+  min-height: 44px;
+}
+
+/* Panels */
+.modal {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.62);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 30;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.modal.show { display: flex; }
+.panel {
+  width: 100%; max-width: 480px;
+  background: #1a241c;
+  border: 2px solid #f3d27a;
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.panel h2 { color: #f3d27a; font-size: 22px; margin-bottom: 10px; text-align: center; }
+.panel p { font-size: 16px; line-height: 1.6; text-align: center; margin-bottom: 14px; color: #d8dcc8; }
+.tech-item {
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  border: 2px solid #3a4e38;
+  background: #243028;
+  color: #e8e4d8;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.tech-item span { font-size: 13px; font-weight: 500; color: #f3d27a; }
+.tech-item.done { border-color: #6aaa50; color: #8fd18f; }
+.tech-item:disabled { opacity: 0.5; }
+.row-btns { display: flex; gap: 10px; margin-top: 8px; }
+.row-btns .iconbtn, .row-btns .cmd { flex: 1; max-width: none; min-height: 56px; font-size: 18px; }
+#end-title.win { color: #8fd18f; }
+#end-title.lose { color: #ff8866; }
+
+@media (orientation: landscape) {
+  #minimap { width: 148px; height: 110px; }
+  .cmd { flex: 0 1 88px; }
+}
+@media (max-width: 420px) {
+  .stat .val { font-size: 16px; }
+  #minimap { width: 108px; height: 82px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="start-screen">
+    <h1>红警小战 · 升级版</h1>
+    <div class="subtitle">双人联盟对阵四个对手 · 适合平板直接游玩</div>
+    <div class="howto">
+      <b>怎么玩：</b>点选自己的单位，再点空地让它们移动，点敌人进行攻击。手指短拖可以推地图（不会误触发点选），在空地上按住再拖可以框选，也可以用下方的「推图 / 框选」切换。地图更大，一共有 6 个基地，请拖动推图或点小地图查看全场。<br>
+      点「建设基地」来建造。先建<b>发电厂</b>和<b>矿石精炼厂</b>，矿车会自动采矿换信用点。电力不够时生产会变慢。<br>
+      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。超级武器只会打击敌方联盟，不会误伤队友。<br>
+      <b>摧毁敌方四位对手的全部建筑才算获胜</b>，你和队友的全部建筑都没了则失败。
+      <span class="disclaimer">本游戏是非官方致敬作品，不是官方《红色警戒 2》。</span>
+    </div>
+    <div class="legend">
+      <span><i class="swatch" style="background:#2f6ad4"></i>玩家（盟军蓝 / 苏军红）</span>
+      <span><i class="swatch" style="background:#1aa8a0"></i>队友（青 / 橙）</span>
+      <span><i class="swatch" style="background:#2e9a3a"></i>绿军</span>
+      <span><i class="swatch" style="background:#8a3ad4"></i>紫军</span>
+      <span><i class="swatch" style="background:#d4b020"></i>黄军</span>
+      <span><i class="swatch" style="background:#8a5a2a"></i>棕军</span>
+    </div>
+    <div class="factions">
+      <button type="button" class="faction allied picked" id="pick-allied" data-side="allied">盟军<small>蓝色阵营</small></button>
+      <button type="button" class="faction soviet" id="pick-soviet" data-side="soviet">苏军<small>红色阵营</small></button>
+    </div>
+    <button type="button" id="btn-start">开始游戏</button>
+  </div>
+
+  <div id="game-ui" style="display:none">
+    <header id="topbar">
+      <div class="stat" id="stat-credit"><div class="lab">信用点</div><div class="val" id="val-credit">0</div></div>
+      <div class="stat power" id="stat-power"><div class="lab">电力</div><div class="val" id="val-power">0/0</div></div>
+      <div id="sel-info">未选中</div>
+      <button type="button" class="iconbtn" id="btn-tech">科技</button>
+      <button type="button" class="iconbtn pause-btn" id="btn-pause">暂停</button>
+      <button type="button" class="iconbtn resume-btn" id="btn-resume" disabled>继续</button>
+      <button type="button" class="iconbtn warn" id="btn-restart">重开</button>
+    </header>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <canvas id="minimap" width="148" height="110"></canvas>
+      <div id="hint"></div>
+      <div id="pause-mask"><div class="pause-title">已暂停</div><button type="button" id="btn-resume-big">继续</button></div>
+    </div>
+    <footer id="hud">
+      <div id="mode-row">
+        <button type="button" class="iconbtn on" id="btn-pan">推图</button>
+        <button type="button" class="iconbtn" id="btn-box">框选</button>
+        <button type="button" id="btn-energy">加精力</button>
+        <button type="button" id="btn-nuke">核弹</button>
+        <button type="button" id="btn-storm">闪电风暴</button>
+        <button type="button" class="iconbtn" id="btn-cancel" style="display:none">取消放置</button>
+      </div>
+      <div id="cmd-row"><div id="cmd-empty">点选自己的基地或单位，这里会出现指令</div></div>
+    </footer>
+  </div>
+
+  <div class="modal" id="tech-modal">
+    <div class="panel">
+      <h2>科技研究</h2>
+      <p>用信用点升级部队。研究坦克升级后，可生产重型坦克。</p>
+      <button type="button" class="tech-item" id="tech-infantry">步兵升级<span>1000 信用点 · 伤害和护甲提升</span></button>
+      <button type="button" class="tech-item" id="tech-tank">坦克升级<span>1500 信用点 · 提升并解锁重型坦克</span></button>
+      <button type="button" class="tech-item" id="tech-air">空军升级<span>1500 信用点 · 伤害和护甲提升</span></button>
+      <div class="row-btns"><button type="button" class="iconbtn" id="btn-tech-close">关闭</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="end-modal">
+    <div class="panel">
+      <h2 id="end-title">战斗结束</h2>
+      <p id="end-msg"></p>
+      <div class="row-btns"><button type="button" class="iconbtn" id="btn-again" style="background:#3a5a28;border-color:#f3d27a;color:#f3d27a;font-size:20px">再来一局</button></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var TILE = 32;
+  var MAP_W = 72;
+  var MAP_H = 52;
+  var UNIT_CAP = 30;
+  var MAX_QUEUE = 5;
+  var BUILD_RANGE = 9;
+  var PATHS_PER_FRAME = 12;
+  var TEAM_COUNT = 6;
+  var PLAYER_TEAM = 0;
+  var ALLY_TEAM = 1;
+  var FRIENDLY_ATK = 1.5;
+  var FRIENDLY_TAKEN = 0.5;
+  var T_GRASS = 0, T_WATER = 1, T_ROCK = 2, T_ORE = 3;
+  var HOLD_BOX_MS = 240;
+  var TAP_PX = 12;
+  var NUKE_CD = 45;
+  var NUKE_RADIUS = 5.5 * TILE;
+  var STORM_RADIUS = 5.5 * TILE;
+  var NUKE_UNIT_DMG = 260;
+  var NUKE_TANK_DMG = 260;
+  var STORM_UNIT_DMG = 220;
+  var STORM_TANK_DMG = 130;
+  var ENERGY_GAIN = 800;
+  var ENERGY_CD = 25;
+
+  var BUILDINGS = {
+    base:     { name: '建设基地', w: 3, h: 3, hp: 2600, cost: 0,    time: 0,  power: 50,  buildable: false },
+    power:    { name: '发电厂',   w: 2, h: 2, hp: 700,  cost: 400,  time: 8,  power: 150, buildable: true },
+    refinery: { name: '矿石精炼厂', w: 3, h: 2, hp: 1100, cost: 800,  time: 12, power: -50, buildable: true, givesMiner: true },
+    barracks: { name: '兵营',     w: 2, h: 2, hp: 850,  cost: 500,  time: 8,  power: -20, buildable: true },
+    factory:  { name: '战车工厂', w: 3, h: 2, hp: 1100, cost: 800,  time: 12, power: -30, buildable: true },
+    airfield: { name: '机场',     w: 3, h: 2, hp: 950,  cost: 1000, time: 14, power: -40, buildable: true },
+    tower:    { name: '防御塔',   w: 2, h: 2, hp: 560,  cost: 500,  time: 8,  power: -15, buildable: true, range: 190, damage: 16, cooldown: 0.7 }
+  };
+  var BUILD_ORDER = ['power', 'refinery', 'barracks', 'factory', 'airfield', 'tower'];
+
+  var UNITS = {
+    miner:    { name: '矿车',     hp: 280, speed: 76, range: 64,  damage: 5,  cooldown: 1.2,  cost: 600, time: 10, from: 'factory',  role: 'miner',    r: 12, fly: false },
+    infantry: { name: '步兵',     hp: 72,  speed: 58, range: 86,  damage: 8,  cooldown: 0.55, cost: 100, time: 4,  from: 'barracks', role: 'infantry', r: 8,  fly: false },
+    tank:     { name: '坦克',     hp: 250, speed: 66, range: 116, damage: 18, cooldown: 0.85, cost: 500, time: 8,  from: 'factory',  role: 'tank',     r: 13, fly: false, vsBuilding: 1.6 },
+    heavy:    { name: '重型坦克', hp: 430, speed: 50, range: 126, damage: 30, cooldown: 1.05, cost: 900, time: 14, from: 'factory',  role: 'tank',     r: 15, fly: false, vsBuilding: 2.0, needTech: 'tank' },
+    fighter:  { name: '战斗机',   hp: 115, speed: 148,range: 108, damage: 20, cooldown: 0.48, cost: 700, time: 10, from: 'airfield', role: 'air',      r: 12, fly: true,  vsTank: 1.7 }
+  };
+
+  var TECH_COST = { infantry: 1000, tank: 1500, air: 1500 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var dist = function (ax, ay, bx, by) {
+    var dx = ax - bx, dy = ay - by;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var irand = function (a, b) { return (a + Math.random() * (b - a + 1)) | 0; };
+  var nowMs = function () { return performance.now(); };
+  var tileCenter = function (tx, ty) { return { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE }; };
+  var worldToTile = function (x, y) { return { x: clamp((x / TILE) | 0, 0, MAP_W - 1), y: clamp((y / TILE) | 0, 0, MAP_H - 1) }; };
+
+  var TEAM_PALETTE = [
+    { mid: '#2f6ad4', light: '#8ec2ff', dark: '#153056', name: '玩家' },
+    { mid: '#1aa8a0', light: '#7ef0e8', dark: '#0a4a48', name: '队友' },
+    { mid: '#2e9a3a', light: '#8ef08a', dark: '#145018', name: '绿军' },
+    { mid: '#8a3ad4', light: '#d4a0ff', dark: '#3a1460', name: '紫军' },
+    { mid: '#d4b020', light: '#ffe56a', dark: '#6a5408', name: '黄军' },
+    { mid: '#8a5a2a', light: '#d4a06a', dark: '#3e2810', name: '棕军' }
+  ];
+
+  function applySideColors(side) {
+    if (side === 'soviet') {
+      TEAM_PALETTE[0] = { mid: '#c4332a', light: '#ff8f80', dark: '#5a1210', name: '玩家' };
+      TEAM_PALETTE[1] = { mid: '#e07018', light: '#ffc078', dark: '#6a2e08', name: '队友' };
+    } else {
+      TEAM_PALETTE[0] = { mid: '#2f6ad4', light: '#8ec2ff', dark: '#153056', name: '玩家' };
+      TEAM_PALETTE[1] = { mid: '#1aa8a0', light: '#7ef0e8', dark: '#0a4a48', name: '队友' };
+    }
+  }
+
+  function teamName(team) {
+    return (TEAM_PALETTE[team] && TEAM_PALETTE[team].name) || ('阵营' + team);
+  }
+
+  function isFriendlyTeam(team) { return team === PLAYER_TEAM || team === ALLY_TEAM; }
+  function isEnemyTeam(team) { return team >= 2 && team < TEAM_COUNT; }
+  function sameAlliance(a, b) { return isFriendlyTeam(a) === isFriendlyTeam(b); }
+
+  function defaultBases() {
+    return [
+      { x: 3, y: MAP_H - 6 },
+      { x: MAP_W - 6, y: MAP_H - 6 },
+      { x: 3, y: 3 },
+      { x: MAP_W - 6, y: 3 },
+      { x: 3, y: 12 },
+      { x: MAP_W - 6, y: 12 }
+    ];
+  }
+
+  function makeTeamState(faction, credits) {
+    return { credits: credits, faction: faction, tech: { infantry: false, tank: false, air: false } };
+  }
+
+  function makeAiState(stagger) {
+    return { t: 0, buildCd: 4 + (stagger || 0), waveT: 90 + (stagger || 0) * 8, waveN: 0, defend: false, placeTries: 0 };
+  }
+
+  function enemyFactionFor(side, team) {
+    var flip = (side === 'allied') ? 'soviet' : 'allied';
+    if (team === 3 || team === 5) return side;
+    return flip;
+  }
+
+
+  var state, canvas, ctx, mini, mctx, dpr = 1, viewW = 0, viewH = 0;
+  var pathBudget = 0;
+  var lastHud = 0;
+  var hintTimer = 0;
+  var audioCtx = null;
+  var chosenSide = 'allied';
+  var uiDirty = true;
+
+  /* ---------- audio ---------- */
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+  function beep(freq, dur, type, vol) {
+    try {
+      if (!audioCtx) return;
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = type || 'square';
+      o.frequency.value = freq;
+      g.gain.value = vol || 0.045;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+
+  /* ---------- map ---------- */
+  function idx(tx, ty) { return ty * MAP_W + tx; }
+
+  function generateMap() {
+    var terrain = new Uint8Array(MAP_W * MAP_H);
+    var ore = new Uint16Array(MAP_W * MAP_H);
+    var bOcc = new Int32Array(MAP_W * MAP_H); /* building id+1, 0 empty */
+    var i, x, y;
+    var bases = defaultBases();
+
+    function setT(tx, ty, t) {
+      if (tx >= 0 && ty >= 0 && tx < MAP_W && ty < MAP_H) terrain[idx(tx, ty)] = t;
+    }
+    function inBaseSafe(tx, ty) {
+      var bi, b;
+      for (bi = 0; bi < bases.length; bi++) {
+        b = bases[bi];
+        if (tx >= b.x - 5 && tx <= b.x + 7 && ty >= b.y - 5 && ty <= b.y + 7) return true;
+      }
+      return false;
+    }
+
+    /* grassy variation stored as-is; water river with bridges; rocks; ore */
+    var riverY = (MAP_H * 0.52) | 0;
+    for (x = 0; x < MAP_W; x++) {
+      var mid = riverY + ((Math.sin(x * 0.19) * 2.2) | 0) + ((Math.sin(x * 0.07) * 1.4) | 0);
+      var thick = 2;
+      for (y = mid - thick; y <= mid + thick + 1; y++) {
+        if (!inBaseSafe(x, y)) setT(x, y, T_WATER);
+      }
+    }
+    /* land bridges */
+    var bridges = [6, 14, 22, 30, 36, 44, 52, 60, 66];
+    for (i = 0; i < bridges.length; i++) {
+      var bx = bridges[i];
+      for (x = bx; x < bx + 3; x++) {
+        for (y = 0; y < MAP_H; y++) {
+          if (x >= 0 && x < MAP_W && terrain[idx(x, y)] === T_WATER) terrain[idx(x, y)] = T_GRASS;
+        }
+      }
+    }
+    /* rock clusters, keep off bases */
+    for (i = 0; i < 42; i++) {
+      x = irand(8, MAP_W - 9);
+      y = irand(6, MAP_H - 7);
+      if (inBaseSafe(x, y)) continue;
+      if (terrain[idx(x, y)] === T_WATER) continue;
+      var cluster = irand(3, 7);
+      var k;
+      for (k = 0; k < cluster; k++) {
+        var rx = x + irand(-2, 2), ry = y + irand(-2, 2);
+        if (!inBaseSafe(rx, ry) && terrain[idx(clamp(rx,0,MAP_W-1), clamp(ry,0,MAP_H-1))] !== T_WATER)
+          setT(rx, ry, T_ROCK);
+      }
+    }
+
+    function paintOre(cx, cy, w, h, amtMin, amtMax) {
+      var ox, oy;
+      for (oy = cy; oy < cy + h; oy++) {
+        for (ox = cx; ox < cx + w; ox++) {
+          if (ox < 1 || oy < 1 || ox >= MAP_W - 1 || oy >= MAP_H - 1) continue;
+          if (inBaseSafe(ox, oy)) continue;
+          if (terrain[idx(ox, oy)] === T_WATER || terrain[idx(ox, oy)] === T_ROCK) continue;
+          terrain[idx(ox, oy)] = T_ORE;
+          ore[idx(ox, oy)] = irand(amtMin, amtMax);
+        }
+      }
+    }
+    /* ore near each of the six bases, plus a couple mid-map patches */
+    paintOre(8, MAP_H - 16, 5, 4, 500, 900);
+    paintOre(MAP_W - 14, MAP_H - 16, 5, 4, 500, 900);
+    paintOre(8, 8, 5, 4, 500, 900);
+    paintOre(MAP_W - 14, 8, 5, 4, 500, 900);
+    paintOre(10, 20, 5, 3, 450, 800);
+    paintOre(MAP_W - 16, 20, 5, 3, 450, 800);
+    paintOre(30, 16, 6, 3, 550, 950);
+    paintOre(36, 36, 6, 4, 600, 1000);
+    paintOre(20, 38, 5, 3, 500, 850);
+
+    /* carve spawn footprints as grass */
+    function clearRect(tx, ty, w, h) {
+      var a, b;
+      for (b = ty - 1; b < ty + h + 1; b++) {
+        for (a = tx - 1; a < tx + w + 1; a++) {
+          if (a >= 0 && b >= 0 && a < MAP_W && b < MAP_H) {
+            terrain[idx(a, b)] = T_GRASS;
+            ore[idx(a, b)] = 0;
+          }
+        }
+      }
+    }
+    for (i = 0; i < bases.length; i++) clearRect(bases[i].x, bases[i].y, 3, 3);
+
+    function carveLane(x0, y0, x1, y1) {
+      var x = x0, y = y0, guard = 0, dx, dy, a, b, t;
+      while (guard++ < 800) {
+        for (dy = -1; dy <= 1; dy++) {
+          for (dx = -1; dx <= 1; dx++) {
+            a = x + dx; b = y + dy;
+            if (a < 0 || b < 0 || a >= MAP_W || b >= MAP_H) continue;
+            t = terrain[idx(a, b)];
+            if (t === T_WATER || t === T_ROCK) {
+              terrain[idx(a, b)] = T_GRASS;
+              ore[idx(a, b)] = 0;
+            }
+          }
+        }
+        if (x === x1 && y === y1) break;
+        if (x !== x1) x += (x1 > x) ? 1 : -1;
+        else y += (y1 > y) ? 1 : -1;
+      }
+    }
+
+    function carveHRoad(yy) {
+      for (x = 1; x < MAP_W - 1; x++) carveLane(x, yy, x, yy);
+    }
+    function carveVRoad(xx) {
+      for (y = 1; y < MAP_H - 1; y++) carveLane(xx, y, xx, y);
+    }
+    carveHRoad(10);
+    carveHRoad(20);
+    carveHRoad(MAP_H - 8);
+    for (i = 0; i < bases.length; i++) carveVRoad(bases[i].x + 1);
+    for (i = 0; i < bridges.length; i++) carveVRoad(bridges[i] + 1);
+
+    var mapObj = { terrain: terrain, ore: ore, bOcc: bOcc, bases: bases, pBase: bases[0], eBase: bases[2] };
+    /* ensure each base can reach the player base */
+    for (i = 1; i < bases.length; i++) {
+      var sx = bases[0].x + 3, sy = bases[0].y + 1;
+      var tx = bases[i].x + 1, ty = bases[i].y + 3;
+      if (!astar(mapObj, sx, sy, tx, ty, false)) {
+        var midX = (sx + tx) >> 1;
+        carveLane(sx, sy, midX, sy);
+        carveLane(midX, sy, midX, ty);
+        carveLane(midX, ty, tx, ty);
+      }
+    }
+    return mapObj;
+  }
+
+  function terrainAt(map, tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return T_ROCK;
+    return map.terrain[idx(tx, ty)];
+  }
+  function oreAt(map, tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return 0;
+    return map.ore[idx(tx, ty)];
+  }
+
+  /* ---------- pathfinding ---------- */
+  var N8 = [
+    [0, -1, 1], [1, 0, 1], [0, 1, 1], [-1, 0, 1],
+    [1, -1, 1.414], [1, 1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+  ];
+
+  function tileBlocked(map, tx, ty, fly) {
+    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
+    if (fly) return false;
+    var t = map.terrain[idx(tx, ty)];
+    if (t === T_WATER || t === T_ROCK) return true;
+    if (map.bOcc[idx(tx, ty)]) return true;
+    return false;
+  }
+
+  function nearestWalkable(map, tx, ty, maxR) {
+    if (!tileBlocked(map, tx, ty, false)) return { x: tx, y: ty };
+    var r, dx, dy;
+    for (r = 1; r <= (maxR || 8); r++) {
+      for (dy = -r; dy <= r; dy++) {
+        for (dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          if (!tileBlocked(map, tx + dx, ty + dy, false)) return { x: tx + dx, y: ty + dy };
+        }
+      }
+    }
+    return null;
+  }
+
+  var gScoreBuf = new Float64Array(MAP_W * MAP_H);
+  var closedBuf = new Uint8Array(MAP_W * MAP_H);
+  var cameBuf = new Int32Array(MAP_W * MAP_H);
+  var openXs = new Int32Array(MAP_W * MAP_H);
+  var openYs = new Int32Array(MAP_W * MAP_H);
+  var openFs = new Float64Array(MAP_W * MAP_H);
+  var stampBuf = new Uint32Array(MAP_W * MAP_H);
+  var astarStamp = 1;
+
+  function astar(map, sx, sy, tx, ty, fly) {
+    sx = sx | 0; sy = sy | 0; tx = tx | 0; ty = ty | 0;
+    if (fly) return [{ x: tx, y: ty }];
+    var dest = nearestWalkable(map, tx, ty, 10);
+    if (!dest) return null;
+    tx = dest.x; ty = dest.y;
+    var startOpen = nearestWalkable(map, sx, sy, 6);
+    if (!startOpen) return null;
+    sx = startOpen.x; sy = startOpen.y;
+    if (sx === tx && sy === ty) return [{ x: tx, y: ty }];
+
+    astarStamp++;
+    if (astarStamp > 0x7ffffffe) {
+      astarStamp = 1;
+      for (var z = 0; z < stampBuf.length; z++) stampBuf[z] = 0;
+    }
+    var W = MAP_W;
+    var si = sy * W + sx;
+    var ti = ty * W + tx;
+    gScoreBuf[si] = 0;
+    cameBuf[si] = -1;
+    stampBuf[si] = astarStamp;
+    var oLen = 1;
+    openXs[0] = sx; openYs[0] = sy;
+    openFs[0] = Math.abs(sx - tx) + Math.abs(sy - ty);
+
+    var found = false;
+    var iter = 0, maxIter = 7000;
+    var ci, cx, cy, n, nx, ny, ni, step, ng, mark;
+    while (oLen > 0 && iter++ < maxIter) {
+      var bi = 0, best = openFs[0];
+      for (var k = 1; k < oLen; k++) {
+        if (openFs[k] < best) { best = openFs[k]; bi = k; }
+      }
+      cx = openXs[bi]; cy = openYs[bi];
+      oLen--;
+      openXs[bi] = openXs[oLen];
+      openYs[bi] = openYs[oLen];
+      openFs[bi] = openFs[oLen];
+      ci = cy * W + cx;
+      if (closedBuf[ci] === astarStamp && stampBuf[ci] === astarStamp && cameBuf[ci] !== -1 && ci !== si) {
+        /* may pop duplicates; skip if already closed */
+      }
+      if (closedBuf[ci] === astarStamp) continue;
+      closedBuf[ci] = astarStamp;
+      if (ci === ti) { found = true; break; }
+      for (n = 0; n < 8; n++) {
+        nx = cx + N8[n][0];
+        ny = cy + N8[n][1];
+        if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
+        ni = ny * W + nx;
+        if (closedBuf[ni] === astarStamp) continue;
+        if (tileBlocked(map, nx, ny, false)) continue;
+        if (N8[n][0] && N8[n][1]) {
+          if (tileBlocked(map, cx + N8[n][0], cy, false) || tileBlocked(map, cx, cy + N8[n][1], false)) continue;
+        }
+        step = N8[n][2];
+        ng = (stampBuf[ci] === astarStamp ? gScoreBuf[ci] : 1e15) + step;
+        mark = stampBuf[ni] === astarStamp;
+        if (!mark || ng < gScoreBuf[ni]) {
+          stampBuf[ni] = astarStamp;
+          gScoreBuf[ni] = ng;
+          cameBuf[ni] = ci;
+          var dx = Math.abs(nx - tx), dy = Math.abs(ny - ty);
+          var h = (dx > dy ? dx + dy * 0.414 : dy + dx * 0.414);
+          openXs[oLen] = nx;
+          openYs[oLen] = ny;
+          openFs[oLen] = ng + h;
+          oLen++;
+        }
+      }
+    }
+    if (!found) return null;
+    var path = [];
+    ci = ti;
+    var guard = 0;
+    while (ci !== -1 && guard++ < 4000) {
+      path.push({ x: ci % W, y: (ci / W) | 0 });
+      if (ci === si) break;
+      ci = cameBuf[ci];
+    }
+    path.reverse();
+    return path;
+  }
+
+  function requestPath(u, tx, ty) {
+    if (u.pathCool && state.time < u.pathCool) return false;
+    if (pathBudget <= 0) {
+      u.pendingPath = { x: tx, y: ty };
+      return false;
+    }
+    pathBudget--;
+    var start = worldToTile(u.x, u.y);
+    var path = astar(state.map, start.x, start.y, tx, ty, u.fly);
+    u.pendingPath = null;
+    if (!path || !path.length) {
+      u.path = [];
+      u.pathCool = state.time + 0.6;
+      return false;
+    }
+    u.path = path;
+    u.pathI = 0;
+    u.pathCool = 0;
+    return true;
+  }
+
+  function issueMove(u, wx, wy, force) {
+    u.cmd = 'move';
+    u.goalX = wx;
+    u.goalY = wy;
+    u.atkTarget = null;
+    var t = worldToTile(wx, wy);
+    if (force) pathBudget++;
+    requestPath(u, t.x, t.y);
+  }
+
+  function issueAttack(u, target) {
+    if (!target || target.dead || sameAlliance(target.team, u.team)) return;
+    u.cmd = 'attack';
+    u.atkTarget = target;
+    u.goalX = target.x;
+    u.goalY = target.y;
+  }
+
+  /* ---------- game setup ---------- */
+  function nextId() { return state.nextId++; }
+
+  function occSet(b, on) {
+    var x, y, def = BUILDINGS[b.type];
+    for (y = b.ty; y < b.ty + def.h; y++) {
+      for (x = b.tx; x < b.tx + def.w; x++) {
+        if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) {
+          state.map.bOcc[idx(x, y)] = on ? (b.id + 1) : 0;
+        }
+      }
+    }
+  }
+
+  function buildingCenter(b) {
+    var def = BUILDINGS[b.type];
+    return { x: (b.tx + def.w / 2) * TILE, y: (b.ty + def.h / 2) * TILE };
+  }
+
+  function spawnBuilding(team, type, tx, ty, instant) {
+    var def = BUILDINGS[type];
+    var b = {
+      kind: 'b',
+      id: nextId(),
+      type: type,
+      team: team,
+      tx: tx,
+      ty: ty,
+      x: (tx + def.w / 2) * TILE,
+      y: (ty + def.h / 2) * TILE,
+      hp: instant ? def.hp : 1,
+      maxHp: def.hp,
+      built: instant ? 1 : 0,
+      buildTime: def.time,
+      queue: [],
+      prodT: 0,
+      atkCd: 0,
+      dead: false,
+      selected: false
+    };
+    state.buildings.push(b);
+    occSet(b, true);
+    return b;
+  }
+
+  function unitMult(team, role) {
+    var tech = state.teams[team].tech;
+    var m = { dmg: 1, hp: 1 };
+    if (role === 'infantry' && tech.infantry) { m.dmg = 1.3; m.hp = 1.22; }
+    if (role === 'tank' && tech.tank) { m.dmg = 1.3; m.hp = 1.22; }
+    if (role === 'air' && tech.air) { m.dmg = 1.3; m.hp = 1.22; }
+    return m;
+  }
+
+  function spawnUnit(team, type, wx, wy) {
+    var def = UNITS[type];
+    var m = unitMult(team, def.role);
+    var u = {
+      kind: 'u',
+      id: nextId(),
+      type: type,
+      team: team,
+      x: wx,
+      y: wy,
+      hp: def.hp * m.hp,
+      maxHp: def.hp * m.hp,
+      fly: !!def.fly,
+      role: def.role,
+      path: [],
+      pathI: 0,
+      pendingPath: null,
+      cmd: 'idle',
+      atkTarget: null,
+      atkCd: 0,
+      goalX: wx,
+      goalY: wy,
+      cargo: 0,
+      mineState: 'idle',
+      harvestT: 0,
+      oreTile: null,
+      refTarget: null,
+      facing: isFriendlyTeam(team) ? -0.4 : 2.4,
+      dead: false,
+      selected: false,
+      wave: false
+    };
+    state.units.push(u);
+    return u;
+  }
+
+  function countUnits(team) {
+    var n = 0, i, u;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (!u.dead && u.team === team) n++;
+    }
+    return n;
+  }
+
+  function findBase(team) {
+    var i, b;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (!b.dead && b.team === team && b.type === 'base') return b;
+    }
+    return null;
+  }
+
+  function listBuildings(team, type, onlyReady) {
+    var out = [], i, b;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || b.team !== team) continue;
+      if (type && b.type !== type) continue;
+      if (onlyReady && b.built < 1) continue;
+      out.push(b);
+    }
+    return out;
+  }
+
+  function spawnPoint(b) {
+    var def = BUILDINGS[b.type];
+    var tx = b.tx + def.w;
+    var ty = b.ty + def.h;
+    var p = nearestWalkable(state.map, tx, ty, 8);
+    if (!p) p = { x: b.tx, y: b.ty + def.h };
+    var c = tileCenter(p.x, p.y);
+    /* slight offset so units don't stack perfectly */
+    c.x += rand(-8, 8);
+    c.y += rand(-8, 8);
+    return c;
+  }
+
+  function startGame(side) {
+    var map = generateMap();
+    applySideColors(side);
+    var teams = [
+      makeTeamState(side, 2500),
+      makeTeamState(side, 2500),
+      makeTeamState(enemyFactionFor(side, 2), 2500),
+      makeTeamState(enemyFactionFor(side, 3), 2500),
+      makeTeamState(enemyFactionFor(side, 4), 2500),
+      makeTeamState(enemyFactionFor(side, 5), 2500)
+    ];
+    state = {
+      mode: 'play',
+      nextId: 1,
+      map: map,
+      buildings: [],
+      units: [],
+      selected: [],
+      placing: null,
+      camX: 0,
+      camY: 0,
+      teams: teams,
+      ai: [
+        null,
+        makeAiState(0),
+        makeAiState(1),
+        makeAiState(2),
+        makeAiState(3),
+        makeAiState(4)
+      ],
+      pointer: {
+        down: false, id: null, sx: 0, sy: 0, x: 0, y: 0,
+        mode: 'none', startWorld: null, startTime: 0, held: false,
+        cam0x: 0, cam0y: 0
+      },
+      inputMode: 'pan',
+      box: null,
+      time: 0,
+      ended: false,
+      hint: '',
+      nukeAim: false,
+      nukeCd: 0,
+      energyCd: 0,
+      atkFocus: null,
+      effects: []
+    };
+    var i, b, sp;
+    for (i = 0; i < TEAM_COUNT; i++) {
+      b = spawnBuilding(i, 'base', map.bases[i].x, map.bases[i].y, true);
+      sp = spawnPoint(b);
+      spawnUnit(i, 'miner', sp.x, sp.y);
+    }
+    centerCamOn(map.bases[0].x * TILE + TILE, map.bases[0].y * TILE + TILE);
+    showHint('你在左下角，队友在右下角。先建造发电厂和矿石精炼厂。可拖动推图查看四个对手。', 8);
+    uiDirty = true;
+    refreshCommands();
+    updateHud(true);
+  }
+
+  function centerCamOn(wx, wy) {
+    state.camX = wx - viewW / 2;
+    state.camY = wy - viewH / 2;
+    clampCam();
+  }
+  function clampCam() {
+    var maxX = MAP_W * TILE - viewW;
+    var maxY = MAP_H * TILE - viewH;
+    state.camX = clamp(state.camX, 0, Math.max(0, maxX));
+    state.camY = clamp(state.camY, 0, Math.max(0, maxY));
+  }
+
+  /* ---------- power / economy ---------- */
+  function computePower(team) {
+    var prod = 0, used = 0, i, b, def;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || b.team !== team || b.built < 1) continue;
+      def = BUILDINGS[b.type];
+      if (def.power >= 0) prod += def.power;
+      else used += -def.power;
+    }
+    return { prod: prod, used: used, low: used > prod };
+  }
+
+  function prodSpeed(team) {
+    return computePower(team).low ? 0.35 : 1;
+  }
+
+  function canAfford(team, cost) { return state.teams[team].credits >= cost; }
+  function spend(team, cost) {
+    if (!canAfford(team, cost)) return false;
+    state.teams[team].credits -= cost;
+    uiDirty = true;
+    return true;
+  }
+  function gain(team, n) {
+    state.teams[team].credits += n;
+  }
+
+  function inBuildRange(team, tx, ty, w, h) {
+    var i, b, def, ax1, ay1, ax2, ay2, bx1, by1, bx2, by2, dx, dy;
+    ax1 = tx; ay1 = ty; ax2 = tx + w; ay2 = ty + h;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || b.team !== team) continue;
+      def = BUILDINGS[b.type];
+      bx1 = b.tx; by1 = b.ty; bx2 = b.tx + def.w; by2 = b.ty + def.h;
+      dx = 0; dy = 0;
+      if (ax2 < bx1) dx = bx1 - ax2;
+      else if (bx2 < ax1) dx = ax1 - bx2;
+      if (ay2 < by1) dy = by1 - ay2;
+      else if (by2 < ay1) dy = ay1 - by2;
+      if (dx <= BUILD_RANGE && dy <= BUILD_RANGE) return true;
+    }
+    return false;
+  }
+
+  function canPlace(team, type, tx, ty) {
+    var def = BUILDINGS[type];
+    if (!def) return false;
+    var x, y, t;
+    if (tx < 0 || ty < 0 || tx + def.w > MAP_W || ty + def.h > MAP_H) return false;
+    if (!inBuildRange(team, tx, ty, def.w, def.h)) return false;
+    for (y = ty; y < ty + def.h; y++) {
+      for (x = tx; x < tx + def.w; x++) {
+        t = terrainAt(state.map, x, y);
+        if (t === T_WATER || t === T_ROCK || t === T_ORE) return false;
+        if (state.map.bOcc[idx(x, y)]) return false;
+      }
+    }
+    return true;
+  }
+
+  function tryPlace(team, type, tx, ty) {
+    var def = BUILDINGS[type];
+    if (!def || !def.buildable) return false;
+    if (!canAfford(team, def.cost)) return false;
+    if (!canPlace(team, type, tx, ty)) return false;
+    spend(team, def.cost);
+    spawnBuilding(team, type, tx, ty, false);
+    beep(team === 0 ? 420 : 360, 0.08, 'square', 0.04);
+    return true;
+  }
+
+  function tryQueue(b, unitType) {
+    if (!b || b.dead || b.built < 1) return false;
+    var def = UNITS[unitType];
+    if (!def || def.from !== b.type) return false;
+    if (def.needTech && !state.teams[b.team].tech[def.needTech]) return false;
+    if (b.queue.length >= MAX_QUEUE) return false;
+    if (countUnits(b.team) + b.queue.length >= UNIT_CAP) return false;
+    if (!canAfford(b.team, def.cost)) return false;
+    spend(b.team, def.cost);
+    b.queue.push(unitType);
+    uiDirty = true;
+    if (b.team === 0) beep(520, 0.05, 'square', 0.03);
+    return true;
+  }
+
+  function tryResearch(team, key) {
+    if (state.teams[team].tech[key]) return false;
+    var cost = TECH_COST[key];
+    if (!canAfford(team, cost)) return false;
+    spend(team, cost);
+    state.teams[team].tech[key] = true;
+    /* upgrade existing units of that role */
+    var role = key === 'air' ? 'air' : key === 'tank' ? 'tank' : 'infantry';
+    var i, u, ratio;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (u.dead || u.team !== team) continue;
+      if (u.role !== role) continue;
+      ratio = u.hp / u.maxHp;
+      u.maxHp *= 1.22;
+      u.hp = u.maxHp * ratio;
+    }
+    uiDirty = true;
+    if (team === 0) beep(700, 0.15, 'triangle', 0.05);
+    return true;
+  }
+
+
+  /* ---------- update ---------- */
+  function findNearestOre(ux, uy) {
+    var best = null, bestD = 1e15, x, y, d, c;
+    for (y = 0; y < MAP_H; y++) {
+      for (x = 0; x < MAP_W; x++) {
+        if (state.map.terrain[idx(x, y)] !== T_ORE) continue;
+        if (state.map.ore[idx(x, y)] <= 0) continue;
+        c = tileCenter(x, y);
+        d = dist(ux, uy, c.x, c.y);
+        if (d < bestD) { bestD = d; best = { x: x, y: y }; }
+      }
+    }
+    return best;
+  }
+
+  function findNearestRefinery(team, ux, uy) {
+    var list = listBuildings(team, 'refinery', true);
+    var best = null, bestD = 1e15, i, c, d;
+    for (i = 0; i < list.length; i++) {
+      c = buildingCenter(list[i]);
+      d = dist(ux, uy, c.x, c.y);
+      if (d < bestD) { bestD = d; best = list[i]; }
+    }
+    return best;
+  }
+
+  function distToBuilding(ux, uy, b) {
+    var def = BUILDINGS[b.type];
+    var x1 = b.tx * TILE, y1 = b.ty * TILE;
+    var x2 = x1 + def.w * TILE, y2 = y1 + def.h * TILE;
+    var cx = clamp(ux, x1, x2);
+    var cy = clamp(uy, y1, y2);
+    return dist(ux, uy, cx, cy);
+  }
+
+  function adjacentWalkableToBuilding(b, ux, uy) {
+    var def = BUILDINGS[b.type];
+    var cands = [];
+    var x, y;
+    for (x = b.tx - 1; x <= b.tx + def.w; x++) {
+      cands.push({ x: x, y: b.ty - 1 });
+      cands.push({ x: x, y: b.ty + def.h });
+    }
+    for (y = b.ty; y < b.ty + def.h; y++) {
+      cands.push({ x: b.tx - 1, y: y });
+      cands.push({ x: b.tx + def.w, y: y });
+    }
+    var i, p, best = null, bestD = 1e15, c, d;
+    for (i = 0; i < cands.length; i++) {
+      p = cands[i];
+      if (tileBlocked(state.map, p.x, p.y, false)) continue;
+      c = tileCenter(p.x, p.y);
+      d = (ux == null) ? 0 : dist(ux, uy, c.x, c.y);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    if (best) return best;
+    return nearestWalkable(state.map, b.tx + ((def.w / 2) | 0), b.ty + def.h, 8);
+  }
+
+  function followPath(u, dt) {
+    var def = UNITS[u.type];
+    if (u.pendingPath && pathBudget > 0) {
+      requestPath(u, u.pendingPath.x, u.pendingPath.y);
+    }
+    if (!u.path || u.pathI >= u.path.length) return false;
+    var wp = u.path[u.pathI];
+    var c = tileCenter(wp.x, wp.y);
+    var dx = c.x - u.x, dy = c.y - u.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    var step = def.speed * dt;
+    if (d <= 5 || d <= step) {
+      u.x = c.x;
+      u.y = c.y;
+      u.pathI++;
+      return u.pathI < u.path.length;
+    }
+    u.x += (dx / d) * step;
+    u.y += (dy / d) * step;
+    u.facing = Math.atan2(dy, dx);
+    return true;
+  }
+
+  function moveStraight(u, wx, wy, dt) {
+    var def = UNITS[u.type];
+    var dx = wx - u.x, dy = wy - u.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 4) return true;
+    var step = def.speed * dt;
+    if (step >= d) { u.x = wx; u.y = wy; return true; }
+    u.x += (dx / d) * step;
+    u.y += (dy / d) * step;
+    u.facing = Math.atan2(dy, dx);
+    return false;
+  }
+
+  function updateMiner(u, dt) {
+    if (u.cmd === 'move' || u.cmd === 'attack') return false;
+    /* auto mine unless player issued an order still in progress */
+    if (u.cmd === 'idle') u.mineState = u.mineState || 'idle';
+
+    if (u.mineState === 'idle' || u.mineState === 'toOre') {
+      if (!u.oreTile || oreAt(state.map, u.oreTile.x, u.oreTile.y) <= 0) {
+        u.oreTile = findNearestOre(u.x, u.y);
+        u.path = [];
+        if (!u.oreTile) { u.mineState = 'idle'; return true; }
+      }
+      u.mineState = 'toOre';
+      var oc = tileCenter(u.oreTile.x, u.oreTile.y);
+      if (dist(u.x, u.y, oc.x, oc.y) < TILE * 0.7) {
+        u.mineState = 'harvest';
+        u.harvestT = 1.8;
+        u.path = [];
+      } else if (!u.path.length || u.pathI >= u.path.length) {
+        requestPath(u, u.oreTile.x, u.oreTile.y);
+      }
+      followPath(u, dt);
+      return true;
+    }
+    if (u.mineState === 'harvest') {
+      u.harvestT -= dt;
+      if (u.harvestT <= 0) {
+        var left = oreAt(state.map, u.oreTile.x, u.oreTile.y);
+        var take = Math.min(150, left);
+        if (take > 0) {
+          state.map.ore[idx(u.oreTile.x, u.oreTile.y)] = left - take;
+          if (left - take <= 0) state.map.terrain[idx(u.oreTile.x, u.oreTile.y)] = T_GRASS;
+          u.cargo = take;
+        } else {
+          u.cargo = 0;
+          u.oreTile = null;
+          u.mineState = 'idle';
+          return true;
+        }
+        u.refTarget = findNearestRefinery(u.team, u.x, u.y);
+        u.mineState = 'toRef';
+        u.path = [];
+      }
+      return true;
+    }
+    if (u.mineState === 'toRef' || u.mineState === 'deposit') {
+      var ref = u.refTarget && !u.refTarget.dead && u.refTarget.built >= 1 ? u.refTarget : findNearestRefinery(u.team, u.x, u.y);
+      u.refTarget = ref;
+      if (!ref) {
+        /* wait near base */
+        u.mineState = 'toRef';
+        return true;
+      }
+      if (distToBuilding(u.x, u.y, ref) < TILE * 0.95) {
+        if (u.cargo > 0) {
+          gain(u.team, u.cargo);
+          u.cargo = 0;
+          if (u.team === 0) beep(880, 0.06, 'sine', 0.025);
+        }
+        u.mineState = 'idle';
+        u.oreTile = findNearestOre(u.x, u.y);
+        u.path = [];
+      } else if (!u.path.length || u.pathI >= u.path.length) {
+        var adj = adjacentWalkableToBuilding(ref, u.x, u.y);
+        if (adj) requestPath(u, adj.x, adj.y);
+      } else {
+        followPath(u, dt);
+      }
+      return true;
+    }
+    return true;
+  }
+
+  function living(obj) { return obj && !obj.dead && (obj.hp > 0); }
+
+  function acquireTarget(u) {
+    var def = UNITS[u.type];
+    var aggro = def.range + 90;
+    var best = null, bestD = aggro, i, o, d;
+    for (i = 0; i < state.units.length; i++) {
+      o = state.units[i];
+      if (o.dead || sameAlliance(o.team, u.team)) continue;
+      d = dist(u.x, u.y, o.x, o.y);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    for (i = 0; i < state.buildings.length; i++) {
+      o = state.buildings[i];
+      if (o.dead || sameAlliance(o.team, u.team)) continue;
+      d = dist(u.x, u.y, o.x, o.y);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    return best;
+  }
+
+  function damageOf(attacker, target) {
+    var def, dmg, m;
+    if (attacker.kind === 'b') {
+      def = BUILDINGS[attacker.type];
+      dmg = def.damage || 10;
+    } else {
+      def = UNITS[attacker.type];
+      m = unitMult(attacker.team, def.role);
+      dmg = def.damage * m.dmg;
+      if (target && target.kind === 'b' && def.vsBuilding) dmg *= def.vsBuilding;
+      if (target && target.kind === 'u' && def.vsTank && UNITS[target.type].role === 'tank') dmg *= def.vsTank;
+    }
+    /* 我方联盟（玩家+队友）攻击 1.5 倍，承伤减半；敌方正常倍率 */
+    if (isFriendlyTeam(attacker.team)) dmg *= FRIENDLY_ATK;
+    if (target && isFriendlyTeam(target.team)) dmg *= FRIENDLY_TAKEN;
+    return dmg;
+  }
+
+  function applyDamage(target, dmg) {
+    if (!living(target)) return;
+    target.hp -= dmg;
+    if (target.hp <= 0) {
+      target.hp = 0;
+      destroy(target);
+    }
+  }
+
+  function destroy(obj) {
+    if (obj.dead) return;
+    obj.dead = true;
+    if (obj.kind === 'b') {
+      occSet(obj, false);
+    }
+    if (state.atkFocus === obj) state.atkFocus = null;
+    /* clear references */
+    var i, u;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (u.atkTarget === obj) u.atkTarget = null;
+    }
+    if (obj.kind === 'u' && obj.selected) {
+      var sel = [];
+      for (i = 0; i < state.selected.length; i++) {
+        if (state.selected[i] !== obj) sel.push(state.selected[i]);
+      }
+      state.selected = sel;
+    }
+  }
+
+  function tryShoot(attacker, target, range, cooldown, dt) {
+    if (!living(target)) return false;
+    var d = dist(attacker.x, attacker.y, target.x, target.y);
+    if (d > range) return false;
+    attacker.atkCd -= dt;
+    if (attacker.atkCd <= 0) {
+      attacker.atkCd = cooldown;
+      applyDamage(target, damageOf(attacker, target));
+      if (attacker.kind === 'u') {
+        attacker.facing = Math.atan2(target.y - attacker.y, target.x - attacker.x);
+      }
+      if (attacker.team === 0 && attacker.kind === 'u') {
+        /* quiet to avoid noise spam */
+      }
+    }
+    return true;
+  }
+
+  function updateCombatUnit(u, dt) {
+    var def = UNITS[u.type];
+    if (u.cmd === 'move') {
+      if (u.fly) {
+        if (moveStraight(u, u.goalX, u.goalY, dt)) u.cmd = 'idle';
+      } else {
+        if (!followPath(u, dt)) {
+          if (dist(u.x, u.y, u.goalX, u.goalY) > 16 && pathBudget > 0) {
+            var t = worldToTile(u.goalX, u.goalY);
+            requestPath(u, t.x, t.y);
+          } else {
+            u.cmd = 'idle';
+          }
+        }
+      }
+      /* fire on the move if something is in range */
+      var auto = acquireTarget(u);
+      if (auto) tryShoot(u, auto, def.range, def.cooldown, dt);
+      return;
+    }
+
+    if (u.cmd === 'attack' && !living(u.atkTarget)) {
+      u.atkTarget = null;
+      u.cmd = 'idle';
+    }
+
+    if (u.cmd === 'idle') {
+      var acq = acquireTarget(u);
+      if (acq) {
+        u.atkTarget = acq;
+        u.cmd = 'attack';
+      }
+    }
+
+    if (u.cmd === 'attack' && living(u.atkTarget)) {
+      var tgt = u.atkTarget;
+      if (tryShoot(u, tgt, def.range, def.cooldown, dt)) {
+        /* in range, hold */
+        u.path = [];
+        return;
+      }
+      /* chase */
+      if (u.fly) {
+        moveStraight(u, tgt.x, tgt.y, dt);
+      } else {
+        if (!u.path.length || u.pathI >= u.path.length || dist(tgt.x, tgt.y, u.goalX, u.goalY) > 48) {
+          u.goalX = tgt.x;
+          u.goalY = tgt.y;
+          var tt = worldToTile(tgt.x, tgt.y);
+          requestPath(u, tt.x, tt.y);
+        }
+        followPath(u, dt);
+      }
+    }
+  }
+
+  function updateUnits(dt) {
+    var i, u;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (u.dead) continue;
+      u.atkCd = Math.max(0, u.atkCd - 0); /* shoot handles cd */
+      if (u.role === 'miner') {
+        var mining = updateMiner(u, dt);
+        if (u.cmd === 'move' || u.cmd === 'attack') {
+          updateCombatUnit(u, dt);
+          /* if player move finished, resume mining */
+          if (u.cmd === 'idle') {
+            u.mineState = 'idle';
+          }
+        } else if (mining) {
+          /* already updated */
+        }
+        continue;
+      }
+      updateCombatUnit(u, dt);
+      /* keep in world */
+      u.x = clamp(u.x, 8, MAP_W * TILE - 8);
+      u.y = clamp(u.y, 8, MAP_H * TILE - 8);
+    }
+  }
+
+  function updateBuildings(dt) {
+    var i, b, def;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead) continue;
+      def = BUILDINGS[b.type];
+      if (b.built < 1) {
+        if (def.time <= 0) b.built = 1;
+        else b.built = Math.min(1, b.built + dt / def.time);
+        b.hp = Math.max(b.hp, b.maxHp * Math.max(0.15, b.built));
+        if (b.built >= 1) {
+          b.built = 1;
+          b.hp = b.maxHp;
+          if (def.givesMiner && countUnits(b.team) < UNIT_CAP) {
+            var sp = spawnPoint(b);
+            spawnUnit(b.team, 'miner', sp.x, sp.y);
+          }
+          if (b.team === 0) beep(480, 0.1, 'triangle', 0.04);
+          uiDirty = true;
+        }
+        continue;
+      }
+      /* production */
+      if (b.queue.length) {
+        var ut = b.queue[0];
+        var ud = UNITS[ut];
+        b.prodT += dt * prodSpeed(b.team);
+        if (b.prodT >= ud.time) {
+          if (countUnits(b.team) < UNIT_CAP) {
+            var p = spawnPoint(b);
+            spawnUnit(b.team, ut, p.x, p.y);
+            b.queue.shift();
+            b.prodT = 0;
+            uiDirty = true;
+          } else {
+            b.prodT = ud.time;
+          }
+        }
+      } else {
+        b.prodT = 0;
+      }
+      /* tower fire */
+      if (b.type === 'tower') {
+        var tgt = null, bestD = def.range, j, o, d;
+        for (j = 0; j < state.units.length; j++) {
+          o = state.units[j];
+          if (o.dead || sameAlliance(o.team, b.team)) continue;
+          d = dist(b.x, b.y, o.x, o.y);
+          if (d < bestD) { bestD = d; tgt = o; }
+        }
+        for (j = 0; j < state.buildings.length; j++) {
+          o = state.buildings[j];
+          if (o.dead || sameAlliance(o.team, b.team) || o === b) continue;
+          d = dist(b.x, b.y, o.x, o.y);
+          if (d < bestD) { bestD = d; tgt = o; }
+        }
+        if (tgt) tryShoot(b, tgt, def.range, def.cooldown, dt);
+        else b.atkCd = Math.max(0, b.atkCd - dt);
+      }
+    }
+  }
+
+  /* ---------- AI ---------- */
+  function findAiPlace(team, type) {
+    var bases = listBuildings(team, null, false);
+    if (!bases.length) return null;
+    var tries, k, b, defb, cx, cy, ox, oy, tx, ty;
+    for (tries = 0; tries < 80; tries++) {
+      b = bases[tries % bases.length];
+      defb = BUILDINGS[b.type];
+      cx = b.tx + ((defb.w / 2) | 0);
+      cy = b.ty + ((defb.h / 2) | 0);
+      var ang = rand(0, Math.PI * 2);
+      var rad = rand(3, BUILD_RANGE - 1);
+      tx = Math.round(cx + Math.cos(ang) * rad);
+      ty = Math.round(cy + Math.sin(ang) * rad);
+      if (canPlace(team, type, tx, ty)) return { x: tx, y: ty };
+      for (k = 0; k < 12; k++) {
+        ox = tx + irand(-3, 3);
+        oy = ty + irand(-3, 3);
+        if (canPlace(team, type, ox, oy)) return { x: ox, y: oy };
+      }
+    }
+    return null;
+  }
+
+  function aiTryBuild(team, type) {
+    var def = BUILDINGS[type];
+    if (!canAfford(team, def.cost)) return false;
+    if (computePower(team).low && type !== 'power') return false;
+    var p = findAiPlace(team, type);
+    if (!p) return false;
+    return tryPlace(team, type, p.x, p.y);
+  }
+
+  function aiQueueAny(team, type, unitType, maxQ) {
+    var list = listBuildings(team, type, true);
+    var i, b;
+    for (i = 0; i < list.length; i++) {
+      b = list[i];
+      if (b.queue.length >= (maxQ || 3)) continue;
+      if (tryQueue(b, unitType)) return true;
+    }
+    return false;
+  }
+
+  function countUnitType(team, type) {
+    var n = 0, i, u;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (!u.dead && u.team === team && u.type === type) n++;
+    }
+    return n;
+  }
+
+  function aiCombatUnits(team) {
+    var out = [], i, u;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (!u.dead && u.team === team && u.role !== 'miner') out.push(u);
+    }
+    return out;
+  }
+
+  function nearestHostileNear(team, wx, wy, maxDist) {
+    var best = null, bestD = maxDist == null ? 1e15 : maxDist, i, o, d;
+    for (i = 0; i < state.units.length; i++) {
+      o = state.units[i];
+      if (o.dead || o.role === 'miner' || sameAlliance(o.team, team)) continue;
+      d = dist(o.x, o.y, wx, wy);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    return best;
+  }
+
+  function threatNearTeam(team) {
+    var base = findBase(team);
+    var spots = [];
+    if (base) spots.push(base);
+    if (team === ALLY_TEAM) {
+      var pBase = findBase(PLAYER_TEAM);
+      if (pBase) spots.push(pBase);
+    }
+    var s, hit;
+    for (s = 0; s < spots.length; s++) {
+      hit = nearestHostileNear(team, spots[s].x, spots[s].y, 380);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function pickWaveTarget(team) {
+    var i, b, best = null, bestD = 1e15, d, home = findBase(team);
+    var hx = home ? home.x : 0, hy = home ? home.y : 0;
+    if (isEnemyTeam(team)) {
+      var prefer = [findBase(PLAYER_TEAM), findBase(ALLY_TEAM)];
+      if (team % 2 === 0 && prefer[0]) return prefer[0];
+      if (prefer[1]) return prefer[1];
+      if (prefer[0]) return prefer[0];
+    }
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || sameAlliance(b.team, team)) continue;
+      d = dist(hx, hy, b.x, b.y);
+      if (b.type === 'base') d -= 200;
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    if (best) return best;
+    for (i = 0; i < state.units.length; i++) {
+      b = state.units[i];
+      if (b.dead || sameAlliance(b.team, team)) continue;
+      d = dist(hx, hy, b.x, b.y);
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    return best;
+  }
+
+  function updateOneAI(team, dt) {
+    var ai = state.ai[team];
+    if (!ai || !findBase(team)) return;
+    ai.t += dt;
+    ai.buildCd -= dt;
+    ai.waveT -= dt;
+
+    var nPower = listBuildings(team, 'power', false).length;
+    var nRef = listBuildings(team, 'refinery', false).length;
+    var nBar = listBuildings(team, 'barracks', false).length;
+    var nFac = listBuildings(team, 'factory', false).length;
+    var nAir = listBuildings(team, 'airfield', false).length;
+    var nTow = listBuildings(team, 'tower', false).length;
+    var pw = computePower(team);
+    var cred = state.teams[team].credits;
+    var miners = countUnitType(team, 'miner');
+    var isAlly = team === ALLY_TEAM;
+
+    if (ai.buildCd <= 0) {
+      ai.buildCd = isAlly ? 3.0 : 3.6;
+      var built = false;
+      if (pw.prod - pw.used < 40 || (pw.low && nPower < 5)) built = aiTryBuild(team, 'power');
+      if (!built && nRef < 1) built = aiTryBuild(team, 'refinery');
+      if (!built && nRef < 2 && ai.t > 90 && cred > 1400) built = aiTryBuild(team, 'refinery');
+      if (!built && nBar < 1 && nPower >= 1) built = aiTryBuild(team, 'barracks');
+      if (!built && nFac < 1 && nBar >= 1) built = aiTryBuild(team, 'factory');
+      if (!built && nAir < 1 && nFac >= 1 && ai.t > 100) built = aiTryBuild(team, 'airfield');
+      if (!built && nTow < (isAlly ? 3 : 2) && nFac >= 1 && cred > 900) built = aiTryBuild(team, 'tower');
+      if (!built && nPower < 3 && cred > 800) built = aiTryBuild(team, 'power');
+    }
+
+    if (!state.teams[team].tech.infantry && cred > 2200 && nBar) tryResearch(team, 'infantry');
+    if (!state.teams[team].tech.tank && cred > 2800 && nFac && ai.t > 110) tryResearch(team, 'tank');
+    if (!state.teams[team].tech.air && cred > 3000 && nAir && ai.t > 140) tryResearch(team, 'air');
+
+    if (miners < 2 && nFac) aiQueueAny(team, 'factory', 'miner', 1);
+    if (nBar && countUnitType(team, 'infantry') < (ai.t < 110 ? 5 : 10)) aiQueueAny(team, 'barracks', 'infantry', 3);
+    if (nFac && ai.t > 50) {
+      if (state.teams[team].tech.tank && cred > 1200 && Math.random() < 0.35) aiQueueAny(team, 'factory', 'heavy', 2);
+      else aiQueueAny(team, 'factory', 'tank', 2);
+    }
+    if (nAir && ai.t > 110) aiQueueAny(team, 'airfield', 'fighter', 2);
+
+    var army = aiCombatUnits(team);
+    var threat = threatNearTeam(team);
+    var i, u, target;
+    if (threat) {
+      for (i = 0; i < army.length; i++) issueAttack(army[i], threat);
+    } else if (ai.waveT <= 0 && army.length >= (isAlly ? 3 : 4)) {
+      target = pickWaveTarget(team);
+      if (target) {
+        var send = Math.min(army.length, 4 + ai.waveN * 2);
+        ai.waveN++;
+        ai.waveT = (isAlly ? 40 : 56) + Math.min(24, ai.waveN * 3);
+        var leave = army.length > 6 ? 2 : (army.length > 4 ? 1 : 0);
+        if (isAlly && threatNearTeam(PLAYER_TEAM)) leave = Math.max(leave, 2);
+        send = Math.min(send, Math.max(0, army.length - leave));
+        for (i = 0; i < send; i++) {
+          u = army[i];
+          issueAttack(u, target);
+          u.wave = true;
+        }
+      }
+    } else {
+      for (i = 0; i < army.length; i++) {
+        u = army[i];
+        if (u.wave && !living(u.atkTarget)) {
+          target = pickWaveTarget(team);
+          if (target) issueAttack(u, target);
+        }
+      }
+    }
+  }
+
+  function updateAI(dt) {
+    var t;
+    for (t = 1; t < TEAM_COUNT; t++) updateOneAI(t, dt);
+  }
+
+  function compactDead() {
+    var i, nu = [], nb = [];
+    for (i = 0; i < state.units.length; i++) if (!state.units[i].dead) nu.push(state.units[i]);
+    for (i = 0; i < state.buildings.length; i++) if (!state.buildings[i].dead) nb.push(state.buildings[i]);
+    if (nu.length !== state.units.length) state.units = nu;
+    if (nb.length !== state.buildings.length) state.buildings = nb;
+    var sel = [];
+    for (i = 0; i < state.selected.length; i++) {
+      if (!state.selected[i].dead) sel.push(state.selected[i]);
+    }
+    state.selected = sel;
+  }
+
+  function countBuildings(team) {
+    var n = 0, i, b;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (!b.dead && b.team === team) n++;
+    }
+    return n;
+  }
+
+  function countAllianceBuildings(friendly) {
+    var n = 0, i, b;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead) continue;
+      if (isFriendlyTeam(b.team) === !!friendly) n++;
+    }
+    return n;
+  }
+
+  function checkVictory() {
+    if (!state || state.ended) return;
+    if (countAllianceBuildings(false) === 0) endGame(true);
+    else if (countAllianceBuildings(true) === 0) endGame(false);
+  }
+
+  function endGame(playerWon) {
+    state.ended = true;
+    state.mode = 'end';
+    state.nukeAim = false;
+    $('end-title').textContent = playerWon ? '胜利' : '失败';
+    $('end-title').className = playerWon ? 'win' : 'lose';
+    $('end-msg').textContent = playerWon ? '敌方联盟的所有建筑都已被摧毁！' : '我方联盟的所有建筑都没了……再试一次吧。';
+    $('end-modal').className = 'modal show';
+    if (playerWon) beep(523, 0.2, 'triangle', 0.06);
+    else beep(180, 0.35, 'sawtooth', 0.05);
+  }
+
+  function update(dt) {
+    if (state.mode !== 'play' || state.ended) return;
+    state.time += dt;
+    pathBudget = PATHS_PER_FRAME;
+    updateBuildings(dt);
+    updateUnits(dt);
+    updateAI(dt);
+    if (state.nukeCd > 0) state.nukeCd = Math.max(0, state.nukeCd - dt);
+    if (state.energyCd > 0) state.energyCd = Math.max(0, state.energyCd - dt);
+    updateEffects(dt);
+    compactDead();
+    checkVictory();
+    if (hintTimer > 0) {
+      hintTimer -= dt;
+      if (hintTimer <= 0) hideHint();
+    }
+  }
+
+
+  function updateEffects(dt) {
+    if (!state.effects || !state.effects.length) return;
+    var i, e, live = [];
+    for (i = 0; i < state.effects.length; i++) {
+      e = state.effects[i];
+      e.t += dt;
+      if (e.t < e.dur) live.push(e);
+    }
+    state.effects = live;
+  }
+
+  function buildingHitDist(wx, wy, b) {
+    var def = BUILDINGS[b.type];
+    var x1 = b.tx * TILE, y1 = b.ty * TILE;
+    var x2 = x1 + def.w * TILE, y2 = y1 + def.h * TILE;
+    var cx = clamp(wx, x1, x2), cy = clamp(wy, y1, y2);
+    return dist(wx, wy, cx, cy);
+  }
+
+  function nukeBuildingsInBlast(wx, wy, radius, team) {
+    var all = [], hits = [], i, b, d, leave, newHp;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || b.team !== team) continue;
+      all.push(b);
+      d = buildingHitDist(wx, wy, b);
+      if (d <= radius) hits.push({ b: b, d: d, hp: b.maxHp });
+    }
+    if (!hits.length) return { hit: 0, killed: 0 };
+    var maxKill = Math.ceil(hits.length / 2);
+    var capAll = Math.ceil(all.length / 2);
+    if (maxKill > capAll) maxKill = capAll;
+    if (maxKill >= all.length) maxKill = Math.max(0, all.length - 1);
+    hits.sort(function (a, b2) {
+      if (a.d !== b2.d) return a.d - b2.d;
+      return a.hp - b2.hp;
+    });
+    var killed = 0;
+    for (i = 0; i < hits.length; i++) {
+      b = hits[i].b;
+      if (i < maxKill) {
+        destroy(b);
+        killed++;
+      } else {
+        leave = Math.max(1, b.maxHp * 0.3);
+        newHp = Math.max(leave, b.hp - b.maxHp * 0.55);
+        if (newHp < b.hp) b.hp = newHp;
+      }
+    }
+    return { hit: hits.length, killed: killed };
+  }
+
+  function playerFaction() {
+    return (state && state.teams && state.teams[0] && state.teams[0].faction) || 'allied';
+  }
+  function playerSuperType() {
+    return playerFaction() === 'soviet' ? 'nuke' : 'storm';
+  }
+  function superLabel(kind) {
+    return (kind || playerSuperType()) === 'nuke' ? '核弹' : '闪电风暴';
+  }
+  function superRadius(kind) {
+    return (kind || playerSuperType()) === 'nuke' ? NUKE_RADIUS : STORM_RADIUS;
+  }
+  function unitBlastDamage(kind, u) {
+    var tank = !!(u && u.kind !== 'b' && UNITS[u.type] && UNITS[u.type].role === 'tank');
+    if ((kind || playerSuperType()) === 'storm') return tank ? STORM_TANK_DMG : STORM_UNIT_DMG;
+    return tank ? NUKE_TANK_DMG : NUKE_UNIT_DMG;
+  }
+
+  function giveEnergy() {
+    if (!state || state.ended || state.mode !== 'play') return false;
+    if (state.energyCd > 0) {
+      showHint('加精力冷却中，还要 ' + Math.ceil(state.energyCd) + ' 秒', 1.8);
+      updateEnergyButton();
+      return false;
+    }
+    gain(0, ENERGY_GAIN);
+    state.energyCd = ENERGY_CD;
+    showHint('精力补充：+' + ENERGY_GAIN + ' 信用点', 2.2);
+    try { beep(520, 0.1, 'triangle', 0.05); beep(660, 0.12, 'sine', 0.04); } catch (errE) {}
+    uiDirty = true;
+    updateEnergyButton();
+    updateHud(true);
+    return ENERGY_GAIN;
+  }
+
+  function updateEnergyButton() {
+    var btn = $('btn-energy');
+    if (!btn || !state) return;
+    if (state.ended || state.mode === 'menu') {
+      btn.disabled = true;
+      btn.className = 'off';
+      btn.textContent = '加精力';
+      return;
+    }
+    if (state.energyCd > 0) {
+      btn.disabled = true;
+      btn.className = 'off';
+      btn.textContent = '加精力 ' + Math.ceil(state.energyCd) + '秒';
+    } else {
+      btn.disabled = state.mode !== 'play';
+      btn.className = '';
+      btn.textContent = '加精力';
+    }
+  }
+
+  function beginNukeAim() {
+    if (!state || state.ended || state.mode !== 'play') return;
+    var name = superLabel();
+    if (state.nukeCd > 0) {
+      showHint(name + '冷却中，还要 ' + Math.ceil(state.nukeCd) + ' 秒', 1.8);
+      return;
+    }
+    if (state.nukeAim) {
+      cancelPlace();
+      return;
+    }
+    state.placing = null;
+    state.nukeAim = true;
+    $('btn-cancel').style.display = '';
+    $('btn-cancel').textContent = '取消发射';
+    showHint('点地图选择' + name + '打击位置（可先拖动推图）', 4);
+    updateNukeButton();
+  }
+
+  function fireNuke(wx, wy) { return fireSuper(wx, wy, 'nuke'); }
+  function fireStorm(wx, wy) { return fireSuper(wx, wy, 'storm'); }
+
+  function fireSuper(wx, wy, kind) {
+    if (!state || state.ended || state.mode !== 'play') return false;
+    if (state.nukeCd > 0) return false;
+    kind = kind || playerSuperType();
+    var radius = superRadius(kind);
+    var name = superLabel(kind);
+    if (!state.effects) state.effects = [];
+    if (kind === 'storm') {
+      state.effects.push({ type: 'storm', x: wx, y: wy, t: 0, dur: 1.8, r: radius, seed: (wx * 13 + wy * 7 + state.time * 100) | 0 });
+    } else {
+      state.effects.push({ type: 'mushroom', x: wx, y: wy, t: 0, dur: 2.6, r: radius });
+    }
+    state.nukeCd = NUKE_CD;
+    state.nukeAim = false;
+    $('btn-cancel').style.display = 'none';
+    $('btn-cancel').textContent = '取消放置';
+    showHint(name + '已发射', 2);
+    try {
+      if (kind === 'storm') { beep(880, 0.12, 'square', 0.05); beep(240, 0.28, 'sawtooth', 0.045); }
+      else { beep(90, 0.35, 'sawtooth', 0.07); beep(180, 0.45, 'triangle', 0.05); }
+    } catch (errN) {}
+    var i, u, d, fall, dmg, tankHits = 0, tankDmg = 0, t, r, hit = 0, killed = 0;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (u.dead || isFriendlyTeam(u.team)) continue;
+      d = dist(u.x, u.y, wx, wy);
+      if (d > radius) continue;
+      fall = 1 - (d / radius) * 0.45;
+      dmg = unitBlastDamage(kind, u) * fall;
+      if (UNITS[u.type] && UNITS[u.type].role === 'tank') { tankHits++; tankDmg += dmg; }
+      applyDamage(u, dmg);
+    }
+    for (t = 2; t < TEAM_COUNT; t++) {
+      r = nukeBuildingsInBlast(wx, wy, radius, t);
+      hit += r.hit;
+      killed += r.killed;
+    }
+    compactDead();
+    checkVictory();
+    uiDirty = true;
+    updateNukeButton();
+    return { kind: kind, hit: hit, killed: killed, playerHit: 0, playerKilled: 0, allyHit: 0, tankHits: tankHits, tankDmg: tankDmg, radius: radius };
+  }
+
+  function updateOneSuperButton(btn, readyLabel) {
+    if (!btn) return;
+    if (!state || state.ended || state.mode === 'menu') {
+      btn.disabled = true;
+      btn.className = 'off';
+      btn.textContent = readyLabel;
+      return;
+    }
+    if (state.nukeCd > 0) {
+      btn.disabled = true;
+      btn.className = 'off';
+      btn.textContent = readyLabel + ' ' + Math.ceil(state.nukeCd) + '秒';
+    } else {
+      btn.disabled = state.mode !== 'play';
+      btn.className = state.nukeAim ? 'aiming' : '';
+      btn.textContent = state.nukeAim ? '点地图发射' : readyLabel;
+    }
+  }
+
+  function updateNukeButton() {
+    var typ = (state && state.mode !== 'menu') ? playerSuperType() : null;
+    var btnNuke = $('btn-nuke');
+    var btnStorm = $('btn-storm');
+    if (btnNuke) btnNuke.style.display = typ === 'nuke' ? '' : 'none';
+    if (btnStorm) btnStorm.style.display = typ === 'storm' ? '' : 'none';
+    updateOneSuperButton(btnNuke, '核弹');
+    updateOneSuperButton(btnStorm, '闪电风暴');
+    updateEnergyButton();
+  }
+
+  /* ---------- input / camera ---------- */
+  function screenToWorld(sx, sy) {
+    var rect = canvas.getBoundingClientRect();
+    var x = sx - rect.left;
+    var y = sy - rect.top;
+    return { x: state.camX + x, y: state.camY + y };
+  }
+
+  function distToEntity(wx, wy, e) {
+    if (e.kind === 'u') return dist(wx, wy, e.x, e.y);
+    var def = BUILDINGS[e.type];
+    var x1 = e.tx * TILE, y1 = e.ty * TILE;
+    var x2 = x1 + def.w * TILE, y2 = y1 + def.h * TILE;
+    var cx = clamp(wx, x1, x2), cy = clamp(wy, y1, y2);
+    return dist(wx, wy, cx, cy);
+  }
+
+  function pickEntity(wx, wy, opts) {
+    opts = opts || {};
+    var pad = opts.pad != null ? opts.pad : 16;
+    var unitBonus = opts.unitBonus != null ? opts.unitBonus : 28;
+    var preferTeam = opts.preferTeam;
+    var best = null, bestScore = 1e15, i, e, d, limit, score;
+    for (i = 0; i < state.units.length; i++) {
+      e = state.units[i];
+      if (e.dead) continue;
+      d = dist(wx, wy, e.x, e.y);
+      limit = (UNITS[e.type] && UNITS[e.type].r || 10) + unitBonus;
+      if (d > limit) continue;
+      score = d;
+      if (preferTeam != null && e.team === preferTeam) score -= 24;
+      if (opts.preferEnemy && isEnemyTeam(e.team)) score -= 24;
+      if (e.fly) score -= 2;
+      if (score < bestScore) { bestScore = score; best = e; }
+    }
+    for (i = 0; i < state.buildings.length; i++) {
+      e = state.buildings[i];
+      if (e.dead) continue;
+      d = distToEntity(wx, wy, e);
+      if (d > pad) continue;
+      score = d;
+      if (preferTeam != null && e.team === preferTeam) score -= 24;
+      if (opts.preferEnemy && isEnemyTeam(e.team)) score -= 24;
+      if (score < bestScore) { bestScore = score; best = e; }
+    }
+    return best;
+  }
+
+  function clearSelection() {
+    var i;
+    for (i = 0; i < state.units.length; i++) state.units[i].selected = false;
+    for (i = 0; i < state.buildings.length; i++) state.buildings[i].selected = false;
+    state.selected = [];
+  }
+
+  function selectEntities(list) {
+    clearSelection();
+    var i, e, units = [], buildings = [];
+    for (i = 0; i < list.length; i++) {
+      e = list[i];
+      if (!e || e.dead || e.team !== 0) continue;
+      if (e.kind === 'u') units.push(e);
+      else buildings.push(e);
+    }
+    /* prefer units if mixed (box select) */
+    var use = units.length ? units : buildings.slice(0, 1);
+    for (i = 0; i < use.length; i++) {
+      use[i].selected = true;
+      state.selected.push(use[i]);
+    }
+    uiDirty = true;
+    refreshCommands();
+    if (use.length) beep(660, 0.04, 'square', 0.025);
+  }
+
+  function selectOne(e) {
+    if (e && e.team === PLAYER_TEAM) selectEntities([e]);
+    else if (e && isEnemyTeam(e.team)) {
+      orderAttack(e);
+    } else if (e && e.team === ALLY_TEAM) {
+      showHint('这是队友，会自己造兵打仗并保护你', 1.8);
+    }
+  }
+
+  function playerArmy() {
+    var i, out = [];
+    for (i = 0; i < state.selected.length; i++) {
+      if (state.selected[i].kind === 'u' && !state.selected[i].dead) out.push(state.selected[i]);
+    }
+    return out;
+  }
+
+  function orderMove(wx, wy) {
+    var army = playerArmy();
+    if (!army.length) return;
+    var n = army.length;
+    var cols = Math.ceil(Math.sqrt(n));
+    var i, row, col, ox, oy, u;
+    for (i = 0; i < n; i++) {
+      col = i % cols;
+      row = (i / cols) | 0;
+      ox = (col - (cols - 1) / 2) * 28;
+      oy = (row - ((n / cols | 0) / 2)) * 28;
+      u = army[i];
+      issueMove(u, wx + ox, wy + oy, true);
+      if (u.role === 'miner') { u.mineState = 'idle'; u.oreTile = null; }
+    }
+    state.atkFocus = null;
+    beep(400, 0.04, 'sine', 0.02);
+  }
+
+  function orderAttack(target) {
+    var army = playerArmy();
+    if (!army.length || !target || target.dead || !isEnemyTeam(target.team)) return false;
+    var i;
+    for (i = 0; i < army.length; i++) {
+      issueAttack(army[i], target);
+      if (army[i].role === 'miner') army[i].mineState = 'idle';
+    }
+    state.atkFocus = target;
+    var name = target.kind === 'b' ? BUILDINGS[target.type].name : UNITS[target.type].name;
+    showHint('正在攻击' + name, 1.8);
+    beep(240, 0.08, 'sawtooth', 0.03);
+    return true;
+  }
+
+  function handleTap(wx, wy, isRight) {
+    if (state.mode !== 'play' || state.ended) return;
+    if (state.nukeAim && !state.placing) {
+      fireSuper(wx, wy);
+      return;
+    }
+    if (state.placing) {
+      var t = worldToTile(wx, wy);
+      var def = BUILDINGS[state.placing];
+      /* snap to tile under finger (top-left of building near cursor) */
+      var tx = clamp(t.x - ((def.w / 2) | 0), 0, MAP_W - def.w);
+      var ty = clamp(t.y - ((def.h / 2) | 0), 0, MAP_H - def.h);
+      if (tryPlace(0, state.placing, tx, ty)) {
+        showHint(BUILDINGS[state.placing].name + ' 开始建造', 2);
+        state.placing = null;
+        $('btn-cancel').style.display = 'none';
+        uiDirty = true;
+        refreshCommands();
+      } else {
+        if (!canAfford(0, def.cost)) showHint('信用点不足', 1.6);
+        else showHint('这里不能建造（要靠近已有建筑，避开矿石和障碍）', 2.2);
+        beep(160, 0.08, 'square', 0.03);
+      }
+      return;
+    }
+    var army = playerArmy();
+    var e;
+    if (isRight) {
+      e = army.length ? pickEntity(wx, wy, { preferEnemy: true, unitBonus: 36, pad: 22 }) : pickEntity(wx, wy);
+      if (e && isEnemyTeam(e.team)) orderAttack(e);
+      else orderMove(wx, wy);
+      return;
+    }
+    if (army.length) {
+      e = pickEntity(wx, wy, { preferEnemy: true, unitBonus: 36, pad: 22 });
+      if (e && isEnemyTeam(e.team)) {
+        orderAttack(e);
+        return;
+      }
+      e = pickEntity(wx, wy, { unitBonus: 28, pad: 14 });
+      if (e && e.team === 0) {
+        selectOne(e);
+        return;
+      }
+      orderMove(wx, wy);
+      return;
+    }
+    e = pickEntity(wx, wy, { unitBonus: 32, pad: 16 });
+    if (e) selectOne(e);
+  }
+
+  function boxSelect(x0, y0, x1, y1) {
+    var xa = Math.min(x0, x1), xb = Math.max(x0, x1);
+    var ya = Math.min(y0, y1), yb = Math.max(y0, y1);
+    if (xb - xa < 8 && yb - ya < 8) return false;
+    var list = [], i, u;
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (u.dead || u.team !== 0) continue;
+      if (u.x >= xa && u.x <= xb && u.y >= ya && u.y <= yb) list.push(u);
+    }
+    if (list.length) {
+      selectEntities(list);
+      return true;
+    }
+    return false;
+  }
+
+  function onPointerDown(e) {
+    if (!state || state.mode === 'menu') return;
+    if (e.target !== canvas && e.target !== mini) return;
+    ensureAudio();
+    if (e.pointerType === 'touch') e.preventDefault();
+    if (e.target === mini) {
+      jumpMinimap(e);
+      state.pointer.down = true;
+      state.pointer.mode = 'mini';
+      state.pointer.id = e.pointerId;
+      return;
+    }
+    if (state.mode !== 'play' && state.mode !== 'pause') return;
+    if (state.mode === 'pause') return;
+    var w = screenToWorld(e.clientX, e.clientY);
+    state.pointer.down = true;
+    state.pointer.id = e.pointerId;
+    state.pointer.sx = e.clientX;
+    state.pointer.sy = e.clientY;
+    state.pointer.x = e.clientX;
+    state.pointer.y = e.clientY;
+    state.pointer.startWorld = w;
+    state.pointer.startTime = nowMs();
+    state.pointer.held = false;
+    state.pointer.cam0x = state.camX;
+    state.pointer.cam0y = state.camY;
+    state.pointer.mode = 'pending';
+    state.box = null;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+
+  function onPointerMove(e) {
+    if (!state || !state.pointer.down) {
+      if (state && (state.placing || state.nukeAim) && e.target === canvas) {
+        var w = screenToWorld(e.clientX, e.clientY);
+        state.pointer.hover = w;
+      }
+      return;
+    }
+    if (state.pointer.id !== null && e.pointerId !== state.pointer.id) return;
+    if (e.pointerType === 'touch') e.preventDefault();
+    state.pointer.x = e.clientX;
+    state.pointer.y = e.clientY;
+    if (state && (state.placing || state.nukeAim)) {
+      try { state.pointer.hover = screenToWorld(e.clientX, e.clientY); } catch (errH) {}
+    }
+    if (state.pointer.mode === 'mini') {
+      jumpMinimap(e);
+      return;
+    }
+    var dx = e.clientX - state.pointer.sx;
+    var dy = e.clientY - state.pointer.sy;
+    var moved = Math.sqrt(dx * dx + dy * dy);
+    var elapsed = nowMs() - state.pointer.startTime;
+    if (state.pointer.mode === 'pending') {
+      var wantBox = state.inputMode === 'box' || (elapsed >= HOLD_BOX_MS && state.inputMode === 'pan');
+      if (moved > TAP_PX) {
+        if (wantBox && !state.placing && !state.nukeAim) {
+          state.pointer.mode = 'box';
+          state.pointer.held = true;
+        } else {
+          state.pointer.mode = 'pan';
+        }
+      } else if (elapsed >= HOLD_BOX_MS && state.inputMode === 'pan' && !state.placing && !state.nukeAim) {
+        state.pointer.held = true;
+        showHint('拖动即可框选', 0.8);
+      }
+    }
+    if (state.pointer.mode === 'pan') {
+      state.camX = state.pointer.cam0x - dx;
+      state.camY = state.pointer.cam0y - dy;
+      clampCam();
+    } else if (state.pointer.mode === 'box' || (state.pointer.held && moved > TAP_PX)) {
+      state.pointer.mode = 'box';
+      var w = screenToWorld(e.clientX, e.clientY);
+      state.box = { x0: state.pointer.startWorld.x, y0: state.pointer.startWorld.y, x1: w.x, y1: w.y };
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!state || !state.pointer.down) return;
+    if (state.pointer.id !== null && e.pointerId !== state.pointer.id) return;
+    if (e.pointerType === 'touch') e.preventDefault();
+    var mode = state.pointer.mode;
+    var dx = e.clientX - state.pointer.sx;
+    var dy = e.clientY - state.pointer.sy;
+    var moved = Math.sqrt(dx * dx + dy * dy);
+    var w = screenToWorld(e.clientX, e.clientY);
+    if (mode === 'mini') {
+      /* done */
+    } else if (mode === 'box' && state.box) {
+      boxSelect(state.box.x0, state.box.y0, state.box.x1, state.box.y1);
+    } else if (mode === 'pan' && moved > TAP_PX) {
+      /* panned */
+    } else if (moved <= TAP_PX + 4) {
+      handleTap(w.x, w.y, e.button === 2);
+    }
+    state.pointer.down = false;
+    state.pointer.mode = 'none';
+    state.pointer.id = null;
+    state.box = null;
+  }
+
+  function jumpMinimap(e) {
+    var rect = mini.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width;
+    var y = (e.clientY - rect.top) / rect.height;
+    x = clamp(x, 0, 1);
+    y = clamp(y, 0, 1);
+    centerCamOn(x * MAP_W * TILE, y * MAP_H * TILE);
+  }
+
+  /* ---------- HUD / commands ---------- */
+  function showHint(text, sec) {
+    var el = $('hint');
+    el.textContent = text;
+    el.style.display = 'block';
+    hintTimer = sec || 2;
+    state.hint = text;
+  }
+  function hideHint() {
+    $('hint').style.display = 'none';
+    hintTimer = 0;
+  }
+
+  function selectedPrimary() {
+    if (!state || !state.selected.length) return null;
+    return state.selected[0];
+  }
+
+  function makeCmd(label, cost, cls, disabled, title, fn) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cmd ' + (cls || '');
+    if (disabled) { btn.disabled = true; btn.className += ' off'; }
+    btn.innerHTML = label + (cost != null ? '<div class="cost">' + cost + '</div>' : '');
+    if (title) btn.title = title;
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ensureAudio();
+      fn();
+    });
+    return btn;
+  }
+
+  function refreshCommands() {
+    var row = $('cmd-row');
+    row.innerHTML = '';
+    if (!state || state.mode === 'menu') return;
+    var p = selectedPrimary();
+    var pw = computePower(0);
+    if (!p) {
+      var empty = document.createElement('div');
+      empty.id = 'cmd-empty';
+      empty.textContent = '点选自己的基地或单位，这里会出现指令';
+      row.appendChild(empty);
+      return;
+    }
+    if (p.kind === 'b' && p.type === 'base') {
+      var i, k, def;
+      for (i = 0; i < BUILD_ORDER.length; i++) {
+        k = BUILD_ORDER[i];
+        def = BUILDINGS[k];
+        var lack = !canAfford(0, def.cost);
+        var btn = makeCmd(def.name, def.cost + ' 信用 · ' + def.time + '秒', 'building', lack, def.name, (function (type) {
+          return function () {
+            if (!canAfford(0, BUILDINGS[type].cost)) { showHint('信用点不足', 1.5); return; }
+            state.placing = type;
+            state.nukeAim = false;
+            $('btn-cancel').style.display = '';
+            $('btn-cancel').textContent = '取消放置';
+            showHint('点地图放置' + BUILDINGS[type].name + '（靠近已有建筑）', 3);
+            updateNukeButton();
+          };
+        })(k));
+        row.appendChild(btn);
+      }
+      return;
+    }
+    if (p.kind === 'b' && p.built < 1) {
+      var info = document.createElement('div');
+      info.id = 'cmd-empty';
+      info.textContent = BUILDINGS[p.type].name + ' 建造中 ' + Math.floor(p.built * 100) + '%';
+      row.appendChild(info);
+      return;
+    }
+    if (p.kind === 'b') {
+      var types = [];
+      if (p.type === 'barracks') types = ['infantry'];
+      if (p.type === 'factory') types = state.teams[0].tech.tank ? ['tank', 'heavy', 'miner'] : ['tank', 'miner'];
+      if (p.type === 'airfield') types = ['fighter'];
+      if (!types.length) {
+        var tinfo = document.createElement('div');
+        tinfo.id = 'cmd-empty';
+        tinfo.textContent = BUILDINGS[p.type].name + (p.queue.length ? ('  队列 ' + p.queue.length + '/' + MAX_QUEUE) : '  已建成');
+        row.appendChild(tinfo);
+        return;
+      }
+      var q;
+      for (q = 0; q < types.length; q++) {
+        var ut = types[q];
+        var ud = UNITS[ut];
+        var dis = !canAfford(0, ud.cost) || p.queue.length >= MAX_QUEUE || countUnits(0) >= UNIT_CAP;
+        var extra = '';
+        if (pw.low) extra = ' 电力不足';
+        var c = makeCmd(ud.name, ud.cost + ' 信用 · ' + ud.time + '秒' + extra, 'unit' + (pw.low ? ' needpower' : ''), dis, ud.name, (function (building, unitType) {
+          return function () {
+            if (countUnits(0) >= UNIT_CAP) { showHint('部队已达上限（40）', 1.6); return; }
+            if (!tryQueue(building, unitType)) {
+              if (!canAfford(0, UNITS[unitType].cost)) showHint('信用点不足', 1.5);
+              else if (building.queue.length >= MAX_QUEUE) showHint('队列已满（最多5个）', 1.5);
+            }
+            refreshCommands();
+            updateHud(true);
+          };
+        })(p, ut));
+        row.appendChild(c);
+      }
+      var qn = document.createElement('div');
+      qn.id = 'cmd-empty';
+      qn.style.minHeight = '60px';
+      qn.style.display = 'flex';
+      qn.style.alignItems = 'center';
+      var qtxt = '队列 ' + p.queue.length + '/' + MAX_QUEUE;
+      if (p.queue.length) {
+        var cur = UNITS[p.queue[0]];
+        var pct = cur ? Math.min(100, Math.floor(p.prodT / cur.time * 100)) : 0;
+        qtxt += ' · ' + cur.name + ' ' + pct + '%';
+      }
+      if (pw.low) qtxt += ' · 电力不足，生产变慢';
+      qn.textContent = qtxt;
+      row.appendChild(qn);
+      return;
+    }
+    /* units selected */
+    var names = {}, j, u, lab = [];
+    for (j = 0; j < state.selected.length; j++) {
+      u = state.selected[j];
+      if (u.kind !== 'u') continue;
+      names[UNITS[u.type].name] = (names[UNITS[u.type].name] || 0) + 1;
+    }
+    for (j in names) if (Object.prototype.hasOwnProperty.call(names, j)) lab.push(j + '×' + names[j]);
+    var um = document.createElement('div');
+    um.id = 'cmd-empty';
+    um.textContent = '已选 ' + lab.join('、') + '。点空地移动，点敌人攻击。';
+    row.appendChild(um);
+  }
+
+  function updateHud(force) {
+    if (!state || !force && nowMs() - lastHud < 120) return;
+    lastHud = nowMs();
+    var cred = state.teams[0].credits;
+    var pw = computePower(0);
+    $('val-credit').textContent = String(cred | 0);
+    $('val-power').textContent = pw.used + '/' + pw.prod;
+    var st = $('stat-power');
+    if (pw.low) st.className = 'stat power low';
+    else st.className = 'stat power';
+    var p = selectedPrimary();
+    var info = '未选中';
+    if (p) {
+      if (p.kind === 'b') {
+        info = BUILDINGS[p.type].name + '  生命 ' + Math.ceil(p.hp) + '/' + p.maxHp;
+        if (p.built < 1) info += '  建造 ' + Math.floor(p.built * 100) + '%';
+        if (p.queue && p.queue.length) info += '  队列' + p.queue.length;
+      } else {
+        var n = playerArmy().length;
+        info = UNITS[p.type].name + (n > 1 ? (' 等' + n + '个单位') : '') + '  生命 ' + Math.ceil(p.hp) + '/' + Math.ceil(p.maxHp);
+      }
+    }
+    if (pw.low) info += '  · 电力不足';
+    if (state.atkFocus && !state.atkFocus.dead) {
+      var fn = state.atkFocus.kind === 'b' ? BUILDINGS[state.atkFocus.type].name : UNITS[state.atkFocus.type].name;
+      info += '  · 攻击 ' + fn;
+    }
+    $('sel-info').textContent = info;
+    var paused = state.mode === 'pause';
+    $('btn-pause').disabled = paused || !!state.ended;
+    $('btn-resume').disabled = !paused;
+    $('pause-mask').style.display = paused ? 'flex' : 'none';
+    updateNukeButton();
+  }
+
+  function refreshTechPanel() {
+    var keys = ['infantry', 'tank', 'air'];
+    var ids = { infantry: 'tech-infantry', tank: 'tech-tank', air: 'tech-air' };
+    var desc = {
+      infantry: '1000 信用点 · 伤害和护甲提升',
+      tank: '1500 信用点 · 提升并解锁重型坦克',
+      air: '1500 信用点 · 伤害和护甲提升'
+    };
+    var i, k, el, done, cost;
+    for (i = 0; i < keys.length; i++) {
+      k = keys[i];
+      el = $(ids[k]);
+      done = state && state.teams[0].tech[k];
+      cost = TECH_COST[k];
+      el.className = 'tech-item' + (done ? ' done' : '');
+      el.disabled = !!(done || !state || !canAfford(0, cost) || state.mode !== 'play');
+      el.querySelector('span').textContent = done ? '已完成' : desc[k];
+    }
+  }
+
+
+  /* ---------- render ---------- */
+  function teamColor(team, shade) {
+    var pal = TEAM_PALETTE[team] || TEAM_PALETTE[0];
+    if (shade === 'dark') return pal.dark;
+    if (shade === 'light') return pal.light;
+    return pal.mid;
+  }
+
+  function drawBaseLabels() {
+    if (!state || !state.buildings) return;
+    var i, b, sx, sy, name;
+    ctx.save();
+    ctx.font = 'bold 13px system-ui, -apple-system, "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || b.type !== 'base') continue;
+      sx = b.x - state.camX;
+      sy = b.y - state.camY - 26;
+      if (sx < -50 || sy < -24 || sx > viewW + 50 || sy > viewH + 24) continue;
+      name = teamName(b.team);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+      ctx.fillStyle = teamColor(b.team, 'light');
+      ctx.strokeText(name, sx, sy);
+      ctx.fillText(name, sx, sy);
+    }
+    ctx.restore();
+  }
+
+  function resize() {
+    var stage = $('stage');
+    if (!stage) return;
+    var vv = window.visualViewport;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = stage.clientWidth;
+    viewH = stage.clientHeight;
+    if (viewW < 2) viewW = window.innerWidth;
+    if (viewH < 2) viewH = Math.max(120, window.innerHeight * 0.5);
+    canvas.width = Math.max(1, Math.floor(viewW * dpr));
+    canvas.height = Math.max(1, Math.floor(viewH * dpr));
+    canvas.style.width = viewW + 'px';
+    canvas.style.height = viewH + 'px';
+    if (state) clampCam();
+  }
+
+  function drawTerrain() {
+    var map = state.map;
+    var x0 = clamp((state.camX / TILE) | 0, 0, MAP_W - 1);
+    var y0 = clamp((state.camY / TILE) | 0, 0, MAP_H - 1);
+    var x1 = clamp(((state.camX + viewW) / TILE | 0) + 1, 0, MAP_W);
+    var y1 = clamp(((state.camY + viewH) / TILE | 0) + 1, 0, MAP_H);
+    var x, y, t, sx, sy, amt, g;
+    for (y = y0; y < y1; y++) {
+      for (x = x0; x < x1; x++) {
+        t = map.terrain[idx(x, y)];
+        sx = x * TILE - state.camX;
+        sy = y * TILE - state.camY;
+        if (t === T_WATER) {
+          ctx.fillStyle = (x + y) % 2 ? '#1c5c88' : '#17557c';
+          ctx.fillRect(sx, sy, TILE + 0.5, TILE + 0.5);
+          ctx.strokeStyle = 'rgba(180,230,255,0.15)';
+          ctx.beginPath();
+          ctx.moveTo(sx + 4, sy + 14);
+          ctx.quadraticCurveTo(sx + 16, sy + 10, sx + 28, sy + 16);
+          ctx.stroke();
+        } else if (t === T_ROCK) {
+          ctx.fillStyle = '#3a4a34';
+          ctx.fillRect(sx, sy, TILE + 0.5, TILE + 0.5);
+          ctx.fillStyle = '#6a6e68';
+          ctx.beginPath();
+          ctx.moveTo(sx + 6, sy + 24);
+          ctx.lineTo(sx + 12, sy + 8);
+          ctx.lineTo(sx + 24, sy + 12);
+          ctx.lineTo(sx + 26, sy + 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#8a8e86';
+          ctx.fillRect(sx + 10, sy + 10, 6, 5);
+        } else if (t === T_ORE) {
+          ctx.fillStyle = '#3d5a28';
+          ctx.fillRect(sx, sy, TILE + 0.5, TILE + 0.5);
+          amt = map.ore[idx(x, y)];
+          g = clamp(amt / 900, 0.25, 1);
+          ctx.fillStyle = 'rgba(' + Math.floor(200 + 55 * g) + ',' + Math.floor(160 + 40 * g) + ',40,' + (0.55 + 0.4 * g) + ')';
+          ctx.fillRect(sx + 3, sy + 3, TILE - 6, TILE - 6);
+          ctx.fillStyle = 'rgba(255,230,120,0.8)';
+          ctx.fillRect(sx + 8, sy + 7, 5, 5);
+          ctx.fillRect(sx + 16, sy + 15, 4, 4);
+        } else {
+          var shade = 40 + ((x * 13 + y * 7) % 18);
+          ctx.fillStyle = 'rgb(' + (20 + shade * 0.3) + ',' + (60 + shade) + ',' + (28 + shade * 0.25) + ')';
+          ctx.fillRect(sx, sy, TILE + 0.5, TILE + 0.5);
+        }
+      }
+    }
+  }
+
+  function hpColor(ratio) {
+    if (ratio > 0.55) return '#4cd06a';
+    if (ratio > 0.3) return '#e0c040';
+    return '#e05040';
+  }
+
+  function drawHpBar(x, y, w, hp, max, selected) {
+    if (hp >= max && !selected) return;
+    var ratio = clamp(hp / max, 0, 1);
+    var bw = Math.max(16, w);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(x - bw / 2, y, bw, 4);
+    ctx.fillStyle = hpColor(ratio);
+    ctx.fillRect(x - bw / 2, y, bw * ratio, 4);
+  }
+
+  function drawBuilding(b) {
+    var def = BUILDINGS[b.type];
+    var sx = b.tx * TILE - state.camX;
+    var sy = b.ty * TILE - state.camY;
+    var w = def.w * TILE;
+    var h = def.h * TILE;
+    if (sx + w < -8 || sy + h < -8 || sx > viewW + 8 || sy > viewH + 8) return;
+    var col = teamColor(b.team);
+    var dark = teamColor(b.team, 'dark');
+    var light = teamColor(b.team, 'light');
+    ctx.save();
+    if (b.built < 1) ctx.globalAlpha = 0.55 + 0.45 * b.built;
+    ctx.fillStyle = dark;
+    ctx.fillRect(sx + 1, sy + 1, w - 2, h - 2);
+    ctx.fillStyle = col;
+    ctx.fillRect(sx + 4, sy + 4, w - 8, h - 10);
+    ctx.strokeStyle = light;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sx + 2, sy + 2, w - 4, h - 4);
+
+    ctx.fillStyle = '#f2f2e8';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1;
+    var cx = sx + w / 2, cy = sy + h / 2 - 2;
+    if (b.type === 'base') {
+      ctx.fillStyle = light;
+      ctx.fillRect(cx - 10, cy - 14, 20, 26);
+      ctx.fillStyle = dark;
+      ctx.fillRect(cx - 6, cy - 4, 12, 16);
+      ctx.fillStyle = '#f3d27a';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 18);
+      ctx.lineTo(cx + 8, cy - 8);
+      ctx.lineTo(cx - 8, cy - 8);
+      ctx.closePath();
+      ctx.fill();
+    } else if (b.type === 'power') {
+      ctx.strokeStyle = '#f3d27a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, cy - 12);
+      ctx.lineTo(cx - 6, cy + 1);
+      ctx.lineTo(cx + 2, cy + 1);
+      ctx.lineTo(cx - 4, cy + 14);
+      ctx.stroke();
+    } else if (b.type === 'refinery') {
+      ctx.fillStyle = '#d4a017';
+      ctx.fillRect(cx - 14, cy - 8, 28, 16);
+      ctx.fillStyle = '#8a6a10';
+      ctx.fillRect(cx + 6, cy - 16, 8, 12);
+    } else if (b.type === 'barracks') {
+      ctx.fillStyle = '#e8e0c8';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = dark;
+      ctx.fillRect(cx - 2, cy + 8, 4, 10);
+    } else if (b.type === 'factory') {
+      ctx.fillStyle = '#c8c8c0';
+      ctx.fillRect(cx - 14, cy - 6, 28, 14);
+      ctx.fillStyle = '#333';
+      ctx.fillRect(cx - 16, cy + 2, 8, 8);
+      ctx.fillRect(cx + 8, cy + 2, 8, 8);
+    } else if (b.type === 'airfield') {
+      ctx.fillStyle = '#d0d8e0';
+      ctx.beginPath();
+      ctx.moveTo(cx + 14, cy);
+      ctx.lineTo(cx - 8, cy - 10);
+      ctx.lineTo(cx - 8, cy + 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if (b.type === 'tower') {
+      ctx.fillStyle = '#333';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = light;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#eee';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + 14, cy - 6);
+      ctx.stroke();
+    }
+    if (b.built < 1) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(sx + 6, sy + h - 12, w - 12, 6);
+      ctx.fillStyle = '#f3d27a';
+      ctx.fillRect(sx + 6, sy + h - 12, (w - 12) * b.built, 6);
+    }
+    if (b.queue && b.queue.length && b.built >= 1) {
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(sx + 4, sy + 4, 16, 14);
+      ctx.fillStyle = '#f3d27a';
+      ctx.font = 'bold 11px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(b.queue.length), sx + 12, sy + 15);
+    }
+    ctx.restore();
+    if (b.selected || b.hp < b.maxHp) {
+      drawHpBar(sx + w / 2, sy - 6, w - 8, b.hp, b.maxHp, b.selected);
+    }
+    if (b.selected) {
+      ctx.strokeStyle = '#f3d27a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx, sy, w, h);
+    }
+  }
+
+  function drawUnit(u) {
+    var sx = u.x - state.camX;
+    var sy = u.y - state.camY;
+    if (sx < -30 || sy < -30 || sx > viewW + 30 || sy > viewH + 30) return;
+    var def = UNITS[u.type];
+    var col = teamColor(u.team);
+    var dark = teamColor(u.team, 'dark');
+    var light = teamColor(u.team, 'light');
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(u.facing || 0);
+    if (u.type === 'infantry') {
+      ctx.fillStyle = dark;
+      ctx.beginPath();
+      ctx.arc(0, 2, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(0, -1, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f0e8d0';
+      ctx.beginPath();
+      ctx.arc(0, -4, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(4, -1);
+      ctx.lineTo(11, -2);
+      ctx.stroke();
+    } else if (u.type === 'tank' || u.type === 'heavy') {
+      var tw = u.type === 'heavy' ? 16 : 13;
+      var th = u.type === 'heavy' ? 11 : 9;
+      ctx.fillStyle = dark;
+      rounded( -tw, -th, tw * 2, th * 2, 3);
+      ctx.fill();
+      ctx.fillStyle = col;
+      rounded( -tw + 2, -th + 2, tw * 2 - 4, th * 2 - 4, 2);
+      ctx.fill();
+      ctx.fillStyle = '#222';
+      ctx.fillRect(-tw + 1, -th - 1, 6, 4);
+      ctx.fillRect(-tw + 1, th - 3, 6, 4);
+      ctx.fillRect(tw - 7, -th - 1, 6, 4);
+      ctx.fillRect(tw - 7, th - 3, 6, 4);
+      ctx.fillStyle = light;
+      ctx.beginPath();
+      ctx.arc(0, 0, u.type === 'heavy' ? 5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = u.type === 'heavy' ? 4 : 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(tw + 8, 0);
+      ctx.stroke();
+    } else if (u.type === 'fighter') {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-10, -9);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-10, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = light;
+      ctx.fillRect(-2, -2, 6, 4);
+    } else if (u.type === 'miner') {
+      ctx.fillStyle = dark;
+      rounded(-12, -8, 24, 16, 3);
+      ctx.fill();
+      ctx.fillStyle = col;
+      rounded(-10, -6, 20, 12, 2);
+      ctx.fill();
+      ctx.fillStyle = '#d4a017';
+      ctx.fillRect(2, -6, 9, 12);
+      ctx.fillStyle = '#333';
+      ctx.beginPath();
+      ctx.arc(-7, 8, 3, 0, Math.PI * 2);
+      ctx.arc(7, 8, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    if (u.selected) {
+      ctx.strokeStyle = '#f3d27a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, def.r + 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (u.selected || u.hp < u.maxHp) {
+      drawHpBar(sx, sy - def.r - 10, def.r * 2 + 8, u.hp, u.maxHp, u.selected);
+    }
+  }
+
+  function rounded(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawPlacementGhost() {
+    if (!state.placing || !state.pointer.hover) return;
+    var def = BUILDINGS[state.placing];
+    var t = worldToTile(state.pointer.hover.x, state.pointer.hover.y);
+    var tx = clamp(t.x - ((def.w / 2) | 0), 0, MAP_W - def.w);
+    var ty = clamp(t.y - ((def.h / 2) | 0), 0, MAP_H - def.h);
+    var ok = canPlace(0, state.placing, tx, ty) && canAfford(0, def.cost);
+    ctx.fillStyle = ok ? 'rgba(80,200,80,0.4)' : 'rgba(200,50,40,0.4)';
+    ctx.strokeStyle = ok ? '#6adf6a' : '#ff6655';
+    ctx.lineWidth = 2;
+    ctx.fillRect(tx * TILE - state.camX, ty * TILE - state.camY, def.w * TILE, def.h * TILE);
+    ctx.strokeRect(tx * TILE - state.camX, ty * TILE - state.camY, def.w * TILE, def.h * TILE);
+  }
+
+  function drawBox() {
+    if (!state.box) return;
+    var x = Math.min(state.box.x0, state.box.x1) - state.camX;
+    var y = Math.min(state.box.y0, state.box.y1) - state.camY;
+    var w = Math.abs(state.box.x1 - state.box.x0);
+    var h = Math.abs(state.box.y1 - state.box.y0);
+    ctx.strokeStyle = '#f3d27a';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(x, y, w, h);
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(243,210,122,0.12)';
+    ctx.fillRect(x, y, w, h);
+  }
+
+  function drawMinimap() {
+    var w = mini.width, h = mini.height;
+    mctx.setTransform(1, 0, 0, 1, 0, 0);
+    mctx.clearRect(0, 0, w, h);
+    var sx = w / (MAP_W * TILE), sy = h / (MAP_H * TILE);
+    var x, y, t;
+    for (y = 0; y < MAP_H; y++) {
+      for (x = 0; x < MAP_W; x++) {
+        t = state.map.terrain[idx(x, y)];
+        if (t === T_WATER) mctx.fillStyle = '#1c5c88';
+        else if (t === T_ROCK) mctx.fillStyle = '#6a6e68';
+        else if (t === T_ORE) mctx.fillStyle = '#e0b430';
+        else mctx.fillStyle = '#2a5a30';
+        mctx.fillRect((x * TILE) * sx, (y * TILE) * sy, TILE * sx + 0.5, TILE * sy + 0.5);
+      }
+    }
+    var i, b, def, u;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead) continue;
+      def = BUILDINGS[b.type];
+      mctx.fillStyle = teamColor(b.team, 'light');
+      mctx.fillRect(b.tx * TILE * sx, b.ty * TILE * sy, def.w * TILE * sx + 1, def.h * TILE * sy + 1);
+    }
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (u.dead) continue;
+      mctx.fillStyle = teamColor(u.team);
+      mctx.fillRect(u.x * sx - 1.5, u.y * sy - 1.5, 3, 3);
+    }
+    mctx.strokeStyle = '#fff';
+    mctx.lineWidth = 1.5;
+    mctx.strokeRect(state.camX * sx, state.camY * sy, viewW * sx, viewH * sy);
+  }
+
+  function render() {
+    if (!ctx || !state) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
+    drawTerrain();
+    var i, u;
+    for (i = 0; i < state.buildings.length; i++) {
+      if (!state.buildings[i].dead) drawBuilding(state.buildings[i]);
+    }
+    drawBaseLabels();
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (!u.dead && !u.fly) drawUnit(u);
+    }
+    for (i = 0; i < state.units.length; i++) {
+      u = state.units[i];
+      if (!u.dead && u.fly) drawUnit(u);
+    }
+    drawPlacementGhost();
+    drawAttackFocus();
+    drawNukeGhost();
+    drawEffects();
+    drawBox();
+    drawMinimap();
+  }
+
+  function drawAttackFocus() {
+    var t = state.atkFocus;
+    if (!t || t.dead) {
+      if (t && t.dead) state.atkFocus = null;
+      return;
+    }
+    var pulse = 0.55 + 0.45 * Math.sin(nowMs() / 140);
+    var sx, sy, w, h, cx, cy, rad, arm;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,70,50,' + (0.55 + 0.4 * pulse) + ')';
+    ctx.fillStyle = 'rgba(255,50,40,' + (0.1 + 0.08 * pulse) + ')';
+    ctx.lineWidth = 3;
+    if (t.kind === 'b') {
+      var def = BUILDINGS[t.type];
+      sx = t.tx * TILE - state.camX;
+      sy = t.ty * TILE - state.camY;
+      w = def.w * TILE;
+      h = def.h * TILE;
+      ctx.fillRect(sx - 4, sy - 4, w + 8, h + 8);
+      ctx.strokeRect(sx - 4, sy - 4, w + 8, h + 8);
+      cx = t.x - state.camX;
+      cy = t.y - state.camY;
+    } else {
+      sx = t.x - state.camX;
+      sy = t.y - state.camY;
+      rad = (UNITS[t.type] && UNITS[t.type].r || 10) + 10 + pulse * 5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      cx = sx;
+      cy = sy;
+    }
+    ctx.strokeStyle = 'rgba(255,220,80,' + (0.7 + 0.3 * pulse) + ')';
+    ctx.lineWidth = 2;
+    arm = 16;
+    ctx.beginPath();
+    ctx.moveTo(cx - arm, cy); ctx.lineTo(cx - 5, cy);
+    ctx.moveTo(cx + 5, cy); ctx.lineTo(cx + arm, cy);
+    ctx.moveTo(cx, cy - arm); ctx.lineTo(cx, cy - 5);
+    ctx.moveTo(cx, cy + 5); ctx.lineTo(cx, cy + arm);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawNukeGhost() {
+    if (!state.nukeAim) return;
+    var kind = playerSuperType();
+    var radius = superRadius(kind);
+    var hx = state.pointer && state.pointer.hover ? state.pointer.hover.x : (state.camX + viewW / 2);
+    var hy = state.pointer && state.pointer.hover ? state.pointer.hover.y : (state.camY + viewH / 2);
+    var sx = hx - state.camX;
+    var sy = hy - state.camY;
+    ctx.save();
+    if (kind === 'storm') {
+      ctx.fillStyle = 'rgba(80,170,255,0.16)';
+      ctx.strokeStyle = 'rgba(180,230,255,0.95)';
+    } else {
+      ctx.fillStyle = 'rgba(255,80,30,0.16)';
+      ctx.strokeStyle = 'rgba(255,200,80,0.9)';
+    }
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (kind === 'storm') {
+      ctx.strokeStyle = 'rgba(120,200,255,0.7)';
+      ctx.lineWidth = 5;
+      drawLightningBolt(sx, sy - 46, sx, sy + 8, 7, 10, 11 + (nowMs() / 80) % 20);
+      ctx.strokeStyle = 'rgba(230,250,255,0.95)';
+      ctx.lineWidth = 2;
+      drawLightningBolt(sx, sy - 46, sx, sy + 8, 7, 10, 11 + (nowMs() / 80) % 20);
+    }
+    ctx.fillStyle = kind === 'storm' ? 'rgba(200,235,255,0.95)' : 'rgba(255,220,100,0.95)';
+    ctx.font = 'bold 16px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(kind === 'storm' ? '闪电风暴落点' : '核弹落点', sx, sy - radius - 10);
+    ctx.restore();
+  }
+
+  function hashed(seed) {
+    var x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function drawLightningBolt(x0, y0, x1, y1, segs, amp, seed) {
+    var i, t, nx, ny, j, px, py;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    px = x0; py = y0;
+    for (i = 1; i < segs; i++) {
+      t = i / segs;
+      nx = x0 + (x1 - x0) * t;
+      ny = y0 + (y1 - y0) * t;
+      j = hashed(seed + i * 19.17);
+      nx += (j - 0.5) * 2 * amp;
+      ny += (hashed(seed + i * 7.3) - 0.5) * amp * 0.35;
+      ctx.lineTo(nx, ny);
+      px = nx; py = ny;
+    }
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+
+  function drawStormEffect(e) {
+    var p = e.t / e.dur;
+    var sx = e.x - state.camX;
+    var sy = e.y - state.camY;
+    var fade, i, ang, len, x1, y1, x2, y2, seed, flick;
+    seed = e.seed || 1;
+    flick = 0.75 + 0.25 * Math.sin(e.t * 58 + seed);
+    ctx.save();
+    if (p < 0.22) {
+      ctx.fillStyle = 'rgba(230,245,255,' + (0.55 * (1 - p / 0.22) * flick) + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy, e.r * (0.35 + p * 3.2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    fade = p < 0.35 ? 1 : 1 - (p - 0.35) / 0.65;
+    if (fade < 0) fade = 0;
+    ctx.strokeStyle = 'rgba(140,210,255,' + (0.55 * fade) + ')';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sx, sy, e.r * (0.2 + Math.min(p, 0.8) * 0.95), 0, Math.PI * 2);
+    ctx.stroke();
+    for (i = 0; i < 6; i++) {
+      ang = -Math.PI / 2 + (hashed(seed + i * 5.1) - 0.5) * 1.2;
+      len = e.r * (0.75 + hashed(seed + i * 8.8) * 0.55);
+      x1 = sx + Math.cos(ang) * (8 + hashed(seed + i) * 18);
+      y1 = sy - e.r * (0.85 + hashed(seed + i * 3.3) * 0.45) - 20;
+      x2 = sx + Math.cos(ang + 1.2) * (hashed(seed + i * 2.2) - 0.5) * e.r * 0.45;
+      y2 = sy + (hashed(seed + i * 4.4) - 0.35) * e.r * 0.25;
+      ctx.strokeStyle = 'rgba(90,170,255,' + (0.35 * fade * flick) + ')';
+      ctx.lineWidth = 8;
+      drawLightningBolt(x1, y1, x2, y2, 8, 16, seed + i * 11 + Math.floor(e.t * 18));
+      ctx.strokeStyle = 'rgba(220,245,255,' + (0.95 * fade * flick) + ')';
+      ctx.lineWidth = 2.2;
+      drawLightningBolt(x1, y1, x2, y2, 8, 16, seed + i * 11 + Math.floor(e.t * 18));
+    }
+    ctx.fillStyle = 'rgba(200,230,255,' + (0.45 * fade * flick) + ')';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 16 + (1 - p) * 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEffects() {
+    if (!state.effects) return;
+    var i, e, p, sx, sy, fade, fb, stemH, stemW, capY, capR;
+    for (i = 0; i < state.effects.length; i++) {
+      e = state.effects[i];
+      if (e.type === 'storm') { drawStormEffect(e); continue; }
+      if (e.type !== 'mushroom') continue;
+      p = e.t / e.dur;
+      sx = e.x - state.camX;
+      sy = e.y - state.camY;
+      ctx.save();
+      if (p < 0.14) {
+        ctx.fillStyle = 'rgba(255,255,230,' + (0.72 * (1 - p / 0.14)) + ')';
+        ctx.beginPath();
+        ctx.arc(sx, sy, e.r * (0.5 + p * 5), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (p < 0.55) {
+        ctx.strokeStyle = 'rgba(255,220,150,' + (0.85 * (1 - p / 0.55)) + ')';
+        ctx.lineWidth = 6 * (1 - p);
+        ctx.beginPath();
+        ctx.arc(sx, sy, e.r * (0.28 + p * 1.25), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      fade = p > 0.55 ? 1 - (p - 0.55) / 0.45 : 1;
+      fb = e.r * (0.2 + Math.min(p, 0.4) * 0.7);
+      ctx.fillStyle = 'rgba(255,240,200,' + (0.85 * fade) + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy - p * 40, fb * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,140,40,' + (0.8 * fade) + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy - p * 40, fb * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      stemH = e.r * (0.35 + p * 0.7);
+      stemW = e.r * 0.13;
+      ctx.fillStyle = 'rgba(80,70,65,' + (0.58 * fade) + ')';
+      ctx.beginPath();
+      ctx.moveTo(sx - stemW, sy);
+      ctx.lineTo(sx - stemW * 0.6, sy - stemH);
+      ctx.lineTo(sx + stemW * 0.6, sy - stemH);
+      ctx.lineTo(sx + stemW, sy);
+      ctx.closePath();
+      ctx.fill();
+      capY = sy - stemH;
+      capR = e.r * (0.22 + Math.min(p, 0.7) * 0.38);
+      ctx.save();
+      ctx.translate(sx, capY);
+      ctx.scale(1.35, 0.7);
+      ctx.fillStyle = 'rgba(90,85,80,' + (0.65 * fade) + ')';
+      ctx.beginPath();
+      ctx.arc(0, 0, capR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(sx, capY + capR * 0.18);
+      ctx.scale(1.2, 0.35);
+      ctx.fillStyle = 'rgba(255,110,30,' + (0.48 * fade) + ')';
+      ctx.beginPath();
+      ctx.arc(0, 0, capR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+
+  /* ---------- loop / boot ---------- */
+  var lastT = 0;
+  function frame(t) {
+    requestAnimationFrame(frame);
+    var dt = (t - lastT) / 1000;
+    lastT = t;
+    if (dt > 0.05) dt = 0.05;
+    if (isNaN(dt) || dt < 0) dt = 0.016;
+    if (state && state.mode === 'play') update(dt);
+    if (state && state.mode !== 'menu') {
+      render();
+      updateHud(false);
+      if (uiDirty) {
+        uiDirty = false;
+        refreshCommands();
+      }
+    }
+  }
+
+  function bindPointer() {
+    canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
+    mini.addEventListener('pointerdown', onPointerDown, { passive: false });
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp, { passive: false });
+    window.addEventListener('pointercancel', onPointerUp, { passive: false });
+    canvas.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (state && state.mode !== 'menu') e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) {
+      if (state && state.mode !== 'menu') e.preventDefault();
+    });
+    window.addEventListener('keydown', function (e) {
+      if (!state || state.mode === 'menu') return;
+      if (e.key === 'p' || e.key === 'P') togglePause();
+      if (e.key === 'Escape' && state.mode === 'pause') setPaused(false);
+      if (e.key === 'Escape' && (state.placing || state.nukeAim)) cancelPlace();
+    });
+  }
+
+  function cancelPlace() {
+    if (!state) return;
+    state.placing = null;
+    state.nukeAim = false;
+    $('btn-cancel').style.display = 'none';
+    $('btn-cancel').textContent = '取消放置';
+    hideHint();
+    updateNukeButton();
+  }
+
+  function setPaused(on) {
+    if (!state || state.ended) return;
+    if (on) {
+      if (state.mode === 'play') state.mode = 'pause';
+    } else {
+      if (state.mode === 'pause') state.mode = 'play';
+    }
+    updateHud(true);
+  }
+
+  function togglePause() {
+    if (!state || state.ended) return;
+    setPaused(state.mode !== 'pause');
+  }
+
+  function confirmRestart() {
+    if (state && state.mode !== 'menu') {
+      if (state.ended || window.confirm('确定要重新开始吗？')) {
+        $('end-modal').className = 'modal';
+        $('game-ui').style.display = 'none';
+        $('start-screen').style.display = 'flex';
+        state.mode = 'menu';
+      }
+    }
+  }
+
+  function showGame() {
+    $('start-screen').style.display = 'none';
+    $('game-ui').style.display = 'flex';
+    $('end-modal').className = 'modal';
+    $('tech-modal').className = 'modal';
+    resize();
+  }
+
+  function initUi() {
+    $('pick-allied').addEventListener('click', function () {
+      chosenSide = 'allied';
+      $('pick-allied').className = 'faction allied picked';
+      $('pick-soviet').className = 'faction soviet';
+    });
+    $('pick-soviet').addEventListener('click', function () {
+      chosenSide = 'soviet';
+      $('pick-allied').className = 'faction allied';
+      $('pick-soviet').className = 'faction soviet picked';
+    });
+    $('btn-start').addEventListener('click', function () {
+      ensureAudio();
+      showGame();
+      startGame(chosenSide);
+      beep(440, 0.12, 'triangle', 0.05);
+    });
+    $('btn-pause').addEventListener('click', function () { ensureAudio(); setPaused(true); });
+    $('btn-resume').addEventListener('click', function () { ensureAudio(); setPaused(false); });
+    $('btn-resume-big').addEventListener('click', function () { ensureAudio(); setPaused(false); });
+    $('btn-nuke').addEventListener('click', function () { ensureAudio(); beginNukeAim(); });
+    $('btn-storm').addEventListener('click', function () { ensureAudio(); beginNukeAim(); });
+    $('btn-energy').addEventListener('click', function () { ensureAudio(); giveEnergy(); });
+    $('btn-restart').addEventListener('click', function () { ensureAudio(); confirmRestart(); });
+    $('btn-tech').addEventListener('click', function () {
+      ensureAudio();
+      if (!state || state.ended) return;
+      refreshTechPanel();
+      $('tech-modal').className = 'modal show';
+    });
+    $('btn-tech-close').addEventListener('click', function () {
+      $('tech-modal').className = 'modal';
+    });
+    $('tech-infantry').addEventListener('click', function () {
+      if (tryResearch(0, 'infantry')) { refreshTechPanel(); showHint('步兵升级完成', 2); }
+      else showHint('信用点不足或已研究', 1.5);
+    });
+    $('tech-tank').addEventListener('click', function () {
+      if (tryResearch(0, 'tank')) { refreshTechPanel(); showHint('坦克升级完成，可生产重型坦克', 2.4); }
+      else showHint('信用点不足或已研究', 1.5);
+    });
+    $('tech-air').addEventListener('click', function () {
+      if (tryResearch(0, 'air')) { refreshTechPanel(); showHint('空军升级完成', 2); }
+      else showHint('信用点不足或已研究', 1.5);
+    });
+    $('btn-again').addEventListener('click', function () {
+      $('end-modal').className = 'modal';
+      $('game-ui').style.display = 'none';
+      $('start-screen').style.display = 'flex';
+      if (state) state.mode = 'menu';
+    });
+    $('btn-pan').addEventListener('click', function () {
+      state.inputMode = 'pan';
+      $('btn-pan').className = 'iconbtn on';
+      $('btn-box').className = 'iconbtn';
+    });
+    $('btn-box').addEventListener('click', function () {
+      state.inputMode = 'box';
+      $('btn-box').className = 'iconbtn on';
+      $('btn-pan').className = 'iconbtn';
+    });
+    $('btn-cancel').addEventListener('click', function () { cancelPlace(); });
+    window.addEventListener('resize', resize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  }
+
+  function boot() {
+    canvas = $('cv');
+    ctx = canvas.getContext('2d');
+    mini = $('minimap');
+    mctx = mini.getContext('2d');
+    bindPointer();
+    initUi();
+    resize();
+    applySideColors('allied');
+    state = { mode: 'menu', teams: [makeTeamState('allied', 0), makeTeamState('allied', 0), makeTeamState('soviet', 0), makeTeamState('allied', 0), makeTeamState('soviet', 0), makeTeamState('allied', 0)] };
+    requestAnimationFrame(frame);
+  }
+
+  window.__RA2__ = {
+    getState: function () { return state; },
+    startGame: startGame,
+    update: update,
+    tryPlace: tryPlace,
+    tryQueue: tryQueue,
+    canPlace: canPlace,
+    computePower: computePower,
+    spawnBuilding: spawnBuilding,
+    spawnUnit: spawnUnit,
+    issueMove: issueMove,
+    issueAttack: issueAttack,
+    orderAttack: orderAttack,
+    pickEntity: pickEntity,
+    applyDamage: applyDamage,
+    damageOf: damageOf,
+    findBase: findBase,
+    destroy: destroy,
+    fireNuke: fireNuke,
+    fireStorm: fireStorm,
+    fireSuper: fireSuper,
+    beginNukeAim: beginNukeAim,
+    giveEnergy: giveEnergy,
+    playerSuperType: playerSuperType,
+    setPaused: setPaused,
+    togglePause: togglePause,
+    checkVictory: checkVictory,
+    countBuildings: countBuildings,
+    countAllianceBuildings: countAllianceBuildings,
+    sameAlliance: sameAlliance,
+    isFriendlyTeam: isFriendlyTeam,
+    isEnemyTeam: isEnemyTeam,
+    acquireTarget: acquireTarget,
+    teamColor: teamColor,
+    teamName: teamName,
+    astar: function (sx, sy, tx, ty, fly) { return astar(state.map, sx, sy, tx, ty, fly); },
+    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
