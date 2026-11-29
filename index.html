@@ -348,6 +348,23 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   box-shadow: 0 0 0 3px #ffb080;
   background: linear-gradient(180deg, #9a2040, #4a0c18);
 }
+#btn-repair {
+  min-width: 110px;
+  min-height: 64px;
+  background: linear-gradient(180deg, #3a9a58, #1a5a30);
+  border: 2px solid #8fe0a8;
+  color: #f2fff4;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#btn-repair:disabled, #btn-repair.off {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  background: #243028;
+  border-color: #5a6a50;
+  color: #b8c0b0;
+}
 
 #hud {
   flex: 0 0 auto;
@@ -455,7 +472,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     <div class="howto">
       <b>怎么玩：</b>点选自己的单位，再点空地让它们移动，点敌人进行攻击。手指短拖可以推地图（不会误触发点选），在空地上按住再拖可以框选，也可以用下方的「推图 / 框选」切换。地图更大，一共有 6 个基地，请拖动推图或点小地图查看全场。<br>
       点「建设基地」来建造。先建<b>发电厂</b>和<b>矿石精炼厂</b>，矿车会自动采矿换信用点。电力不够时生产会变慢。<br>
-      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。另外你和队友还有「钻地弹」（约核弹三分之一威力，冷却 35 秒）和「沙皇氢弹」（核弹五倍威力，冷却 100 秒）；沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。这两个武器只有你和队友能用。对面的绿军和紫军会使用闪电风暴，黄军和棕军没有超级武器。超级武器只会打击敌方联盟，不会误伤队友。<br>
+      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。另外你和队友还有「钻地弹」（约核弹三分之一威力，冷却 35 秒）和「沙皇氢弹」（核弹五倍威力，冷却 100 秒）；沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。这两个武器只有你和队友能用。对面的绿军和紫军会使用闪电风暴（开局后至少 5 分钟才能第一次放，之后也要等 5 分钟才能再放），黄军和棕军没有超级武器。超级武器只会打击敌方联盟，不会误伤队友。四个对手会分头进攻你和队友，既会打主基地，也会打其他建筑和单位，不会所有人一起只盯你的主基地。点「修复基地」可以给你和队友的所有建筑各恢复 500 生命（不超过满血，冷却 50 秒）。<br>
       <b>摧毁敌方四位对手的全部建筑才算获胜</b>，你和队友的全部建筑都没了则失败。
       <span class="disclaimer">本游戏是非官方致敬作品，不是官方《红色警戒 2》。</span>
     </div>
@@ -499,6 +516,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
         <button type="button" id="btn-storm">闪电风暴</button>
         <button type="button" id="btn-burrow">钻地弹</button>
         <button type="button" id="btn-tsar">沙皇氢弹</button>
+        <button type="button" id="btn-repair">修复基地</button>
         <button type="button" class="iconbtn" id="btn-cancel" style="display:none">取消放置</button>
       </div>
       <div id="cmd-row"><div id="cmd-empty">点选自己的基地或单位，这里会出现指令</div></div>
@@ -562,6 +580,10 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   var TSAR_TANK_DMG = NUKE_TANK_DMG * 5;
   var ENEMY_STORM_TEAM_A = 2;
   var ENEMY_STORM_TEAM_B = 3;
+  var ENEMY_STORM_CD = 300;
+  var ENEMY_STORM_FIRST = 300;
+  var REPAIR_HEAL = 500;
+  var REPAIR_CD = 50;
 
   var BUILDINGS = {
     base:     { name: '建设基地', w: 3, h: 3, hp: 2600, cost: 0,    time: 0,  power: 50,  buildable: false },
@@ -639,8 +661,9 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     return { credits: credits, faction: faction, tech: { infantry: false, tank: false, air: false } };
   }
 
-  function makeAiState(stagger) {
-    return { t: 0, buildCd: 4 + (stagger || 0), waveT: 90 + (stagger || 0) * 8, waveN: 0, defend: false, placeTries: 0, stormCd: 0, burrowCd: 0, tsarCd: 0, superRetry: 0 };
+  function makeAiState(stagger, team) {
+    var stormCd = enemyCanStorm(team) ? ENEMY_STORM_CD : 0;
+    return { t: 0, buildCd: 4 + (stagger || 0), waveT: 90 + (stagger || 0) * 8, waveN: 0, defend: false, placeTries: 0, stormCd: stormCd, burrowCd: 0, tsarCd: 0, superRetry: 0 };
   }
 
   function enemyFactionFor(side, team) {
@@ -1152,11 +1175,11 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       teams: teams,
       ai: [
         null,
-        makeAiState(0),
-        makeAiState(1),
-        makeAiState(2),
-        makeAiState(3),
-        makeAiState(4)
+        makeAiState(0, 1),
+        makeAiState(1, 2),
+        makeAiState(2, 3),
+        makeAiState(3, 4),
+        makeAiState(4, 5)
       ],
       pointer: {
         down: false, id: null, sx: 0, sy: 0, x: 0, y: 0,
@@ -1173,6 +1196,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       burrowCd: 0,
       tsarCd: 0,
       energyCd: 0,
+      repairCd: 0,
       atkFocus: null,
       effects: []
     };
@@ -1800,30 +1824,74 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     return null;
   }
 
-  function pickWaveTarget(team) {
-    var i, b, best = null, bestD = 1e15, d, home = findBase(team);
-    var hx = home ? home.x : 0, hy = home ? home.y : 0;
-    if (isEnemyTeam(team)) {
-      var prefer = [findBase(PLAYER_TEAM), findBase(ALLY_TEAM)];
-      if (team % 2 === 0 && prefer[0]) return prefer[0];
-      if (prefer[1]) return prefer[1];
-      if (prefer[0]) return prefer[0];
-    }
+  function hasLivingAssets(team) {
+    var i, o;
     for (i = 0; i < state.buildings.length; i++) {
-      b = state.buildings[i];
-      if (b.dead || sameAlliance(b.team, team)) continue;
-      d = dist(hx, hy, b.x, b.y);
-      if (b.type === 'base') d -= 200;
-      if (d < bestD) { bestD = d; best = b; }
+      o = state.buildings[i];
+      if (!o.dead && o.team === team) return true;
     }
-    if (best) return best;
     for (i = 0; i < state.units.length; i++) {
-      b = state.units[i];
-      if (b.dead || sameAlliance(b.team, team)) continue;
-      d = dist(hx, hy, b.x, b.y);
-      if (d < bestD) { bestD = d; best = b; }
+      o = state.units[i];
+      if (!o.dead && o.team === team) return true;
     }
-    return best;
+    return false;
+  }
+
+  function enemyFocusTeam(team) {
+    var primary = (team % 2 === 0) ? PLAYER_TEAM : ALLY_TEAM;
+    var secondary = primary === PLAYER_TEAM ? ALLY_TEAM : PLAYER_TEAM;
+    if (hasLivingAssets(primary)) return primary;
+    if (hasLivingAssets(secondary)) return secondary;
+    return primary;
+  }
+
+  function collectHostileTargets(attackerTeam, onlyTeam, includeUnits) {
+    var out = [], i, o;
+    for (i = 0; i < state.buildings.length; i++) {
+      o = state.buildings[i];
+      if (o.dead || sameAlliance(o.team, attackerTeam)) continue;
+      if (onlyTeam != null && o.team !== onlyTeam) continue;
+      out.push(o);
+    }
+    if (includeUnits) {
+      for (i = 0; i < state.units.length; i++) {
+        o = state.units[i];
+        if (o.dead || o.role === 'miner' || sameAlliance(o.team, attackerTeam)) continue;
+        if (onlyTeam != null && o.team !== onlyTeam) continue;
+        out.push(o);
+      }
+    }
+    return out;
+  }
+
+  function scoreWaveCandidate(homeX, homeY, obj) {
+    var d = dist(homeX, homeY, obj.x, obj.y);
+    if (obj.kind === 'b' && obj.type === 'base') d -= 80;
+    else if (obj.kind === 'b') d -= 40;
+    return d;
+  }
+
+  function pickWaveTarget(team, salt) {
+    var home = findBase(team);
+    var hx = home ? home.x : 0, hy = home ? home.y : 0;
+    var preferTeam = isEnemyTeam(team) ? enemyFocusTeam(team) : null;
+    var list = collectHostileTargets(team, preferTeam, true);
+    if (!list.length && preferTeam != null) list = collectHostileTargets(team, null, true);
+    if (!list.length) return null;
+    list.sort(function (a, b) {
+      return scoreWaveCandidate(hx, hy, a) - scoreWaveCandidate(hx, hy, b);
+    });
+    var buildings = [], i, o;
+    for (i = 0; i < list.length; i++) {
+      o = list[i];
+      if (o.kind === 'b') buildings.push(o);
+    }
+    var pool = buildings.length ? buildings : list;
+    var sliceN = Math.min(pool.length, Math.max(3, Math.min(6, pool.length)));
+    var slice = pool.slice(0, sliceN);
+    var ai = state.ai && state.ai[team];
+    var idx = ((ai && ai.waveN ? ai.waveN : 0) + (salt || 0) + team) % slice.length;
+    return slice[idx];
   }
 
   function updateOneAI(team, dt) {
@@ -1875,16 +1943,16 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (threat) {
       for (i = 0; i < army.length; i++) issueAttack(army[i], threat);
     } else if (ai.waveT <= 0 && army.length >= (isAlly ? 3 : 4)) {
-      target = pickWaveTarget(team);
-      if (target) {
-        var send = Math.min(army.length, 4 + ai.waveN * 2);
-        ai.waveN++;
-        ai.waveT = (isAlly ? 40 : 56) + Math.min(24, ai.waveN * 3);
-        var leave = army.length > 6 ? 2 : (army.length > 4 ? 1 : 0);
-        if (isAlly && threatNearTeam(PLAYER_TEAM)) leave = Math.max(leave, 2);
-        send = Math.min(send, Math.max(0, army.length - leave));
-        for (i = 0; i < send; i++) {
-          u = army[i];
+      var send = Math.min(army.length, 4 + ai.waveN * 2);
+      ai.waveN++;
+      ai.waveT = (isAlly ? 40 : 56) + Math.min(24, ai.waveN * 3);
+      var leave = army.length > 6 ? 2 : (army.length > 4 ? 1 : 0);
+      if (isAlly && threatNearTeam(PLAYER_TEAM)) leave = Math.max(leave, 2);
+      send = Math.min(send, Math.max(0, army.length - leave));
+      for (i = 0; i < send; i++) {
+        u = army[i];
+        target = pickWaveTarget(team, i);
+        if (target) {
           issueAttack(u, target);
           u.wave = true;
         }
@@ -1893,7 +1961,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       for (i = 0; i < army.length; i++) {
         u = army[i];
         if (u.wave && !living(u.atkTarget)) {
-          target = pickWaveTarget(team);
+          target = pickWaveTarget(team, i);
           if (target) issueAttack(u, target);
         }
       }
@@ -1901,8 +1969,9 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   }
 
   function pickBlastAim(sourceTeam, radius, minHits) {
-    var i, j, b, c, n, best = null, bestN = -1;
+    var i, j, b, c, n, scored = [], preferTeam = null, top, pool, pick, ai, score;
     minHits = minHits || 1;
+    if (isEnemyTeam(sourceTeam)) preferTeam = enemyFocusTeam(sourceTeam);
     for (i = 0; i < state.buildings.length; i++) {
       b = state.buildings[i];
       if (b.dead || sameAlliance(b.team, sourceTeam)) continue;
@@ -1912,10 +1981,22 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
         if (c.dead || sameAlliance(c.team, sourceTeam)) continue;
         if (buildingHitDist(b.x, b.y, c) <= radius) n++;
       }
-      if (n > bestN) { bestN = n; best = b; }
+      if (n >= minHits) {
+        score = n;
+        if (preferTeam != null && b.team === preferTeam) score += 4;
+        scored.push({ b: b, n: n, score: score });
+      }
     }
-    if (best && bestN >= minHits) return { x: best.x, y: best.y, hits: bestN };
-    return null;
+    if (!scored.length) return null;
+    scored.sort(function (a, b2) { return b2.score - a.score; });
+    top = scored[0].score;
+    pool = [];
+    for (i = 0; i < scored.length; i++) {
+      if (scored[i].score >= top - 1) pool.push(scored[i]);
+    }
+    ai = state.ai && state.ai[sourceTeam];
+    pick = pool[((ai && ai.waveN ? ai.waveN : 0) + sourceTeam) % pool.length];
+    return { x: pick.b.x, y: pick.b.y, hits: pick.n, team: pick.b.team };
   }
 
   function updateAiSupers(team, dt) {
@@ -1937,7 +2018,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
         if (aim) { fireSuper(aim.x, aim.y, 'burrow', team); return; }
         ai.superRetry = 5;
       }
-    } else if (enemyCanStorm(team) && ai.t >= 80 && ai.stormCd <= 0) {
+    } else if (enemyCanStorm(team) && ai.t >= ENEMY_STORM_FIRST && ai.stormCd <= 0) {
       aim = pickBlastAim(team, superRadius('storm'), 2);
       if (aim) { fireSuper(aim.x, aim.y, 'storm', team); return; }
       ai.superRetry = 5;
@@ -2013,6 +2094,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (state.burrowCd > 0) state.burrowCd = Math.max(0, state.burrowCd - dt);
     if (state.tsarCd > 0) state.tsarCd = Math.max(0, state.tsarCd - dt);
     if (state.energyCd > 0) state.energyCd = Math.max(0, state.energyCd - dt);
+    if (state.repairCd > 0) state.repairCd = Math.max(0, state.repairCd - dt);
     updateEffects(dt);
     compactDead();
     checkVictory();
@@ -2153,9 +2235,10 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (kind === 'tsar') return tank ? TSAR_TANK_DMG : TSAR_UNIT_DMG;
     return tank ? NUKE_TANK_DMG : NUKE_UNIT_DMG;
   }
-  function superCdDuration(kind) {
+  function superCdDuration(kind, team) {
     if (kind === 'burrow') return BURROW_CD;
     if (kind === 'tsar') return TSAR_CD;
+    if (kind === 'storm' && team != null && enemyCanStorm(team)) return ENEMY_STORM_CD;
     return NUKE_CD;
   }
   function playerCd(kind) {
@@ -2225,6 +2308,54 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       btn.disabled = state.mode !== 'play';
       btn.className = '';
       btn.textContent = '加精力';
+    }
+  }
+
+  function repairFriendlyBases() {
+    if (!state || state.ended || state.mode !== 'play') return false;
+    if (state.repairCd > 0) {
+      showHint('修复基地冷却中，还要 ' + Math.ceil(state.repairCd) + ' 秒', 1.8);
+      updateRepairButton();
+      return false;
+    }
+    var i, b, amount, healed = 0;
+    for (i = 0; i < state.buildings.length; i++) {
+      b = state.buildings[i];
+      if (b.dead || !isFriendlyTeam(b.team)) continue;
+      if (b.hp >= b.maxHp) continue;
+      amount = Math.min(REPAIR_HEAL, b.maxHp - b.hp);
+      if (amount > 0) {
+        b.hp += amount;
+        healed++;
+      }
+    }
+    state.repairCd = REPAIR_CD;
+    if (healed) showHint('修复完成：我和队友的 ' + healed + ' 座建筑各恢复最多 ' + REPAIR_HEAL + ' 生命', 2.4);
+    else showHint('我方建筑都是满血，无需修复', 2);
+    try { beep(480, 0.1, 'sine', 0.05); beep(620, 0.14, 'triangle', 0.04); } catch (errR) {}
+    uiDirty = true;
+    updateRepairButton();
+    updateHud(true);
+    return healed;
+  }
+
+  function updateRepairButton() {
+    var btn = $('btn-repair');
+    if (!btn || !state) return;
+    if (state.ended || state.mode === 'menu') {
+      btn.disabled = true;
+      btn.className = 'off';
+      btn.textContent = '修复基地';
+      return;
+    }
+    if (state.repairCd > 0) {
+      btn.disabled = true;
+      btn.className = 'off';
+      btn.textContent = '修复基地 ' + Math.ceil(state.repairCd) + '秒';
+    } else {
+      btn.disabled = state.mode !== 'play';
+      btn.className = '';
+      btn.textContent = '修复基地';
     }
   }
 
@@ -2331,16 +2462,16 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       state.effects.push({ type: 'mushroom', x: wx, y: wy, t: 0, dur: 2.6, r: radius, heavy: false });
     }
     if (sourceTeam === PLAYER_TEAM) {
-      setPlayerCd(kind, superCdDuration(kind));
+      setPlayerCd(kind, superCdDuration(kind, sourceTeam));
       state.aimKind = null;
       $('btn-cancel').style.display = 'none';
       $('btn-cancel').textContent = '取消放置';
       showHint(name + '已发射', 2);
     } else if (sourceTeam === ALLY_TEAM) {
-      setAiSuperCd(sourceTeam, kind, superCdDuration(kind));
+      setAiSuperCd(sourceTeam, kind, superCdDuration(kind, sourceTeam));
       showHint('队友发射了' + name, 2.4);
     } else {
-      setAiSuperCd(sourceTeam, kind, superCdDuration(kind));
+      setAiSuperCd(sourceTeam, kind, superCdDuration(kind, sourceTeam));
       showHint(teamName(sourceTeam) + '发射了' + name, 2.4);
     }
     try {
@@ -2395,6 +2526,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     updateOneSuperButton(btnBurrow, '钻地弹', 'burrow');
     updateOneSuperButton(btnTsar, '沙皇氢弹', 'tsar');
     updateEnergyButton();
+    updateRepairButton();
   }
 
   /* ---------- input / camera ---------- */
@@ -3819,6 +3951,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     $('btn-burrow').addEventListener('click', function () { ensureAudio(); beginBurrowAim(); });
     $('btn-tsar').addEventListener('click', function () { ensureAudio(); beginTsarAim(); });
     $('btn-energy').addEventListener('click', function () { ensureAudio(); giveEnergy(); });
+    $('btn-repair').addEventListener('click', function () { ensureAudio(); repairFriendlyBases(); });
     $('btn-restart').addEventListener('click', function () { ensureAudio(); confirmRestart(); });
     $('btn-tech').addEventListener('click', function () {
       ensureAudio();
@@ -3905,9 +4038,14 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     applySuperDamage: applySuperDamage,
     canUseSuper: canUseSuper,
     enemyCanStorm: enemyCanStorm,
+    superCdDuration: superCdDuration,
     playerCd: playerCd,
     unitBlastDamage: unitBlastDamage,
     giveEnergy: giveEnergy,
+    repairFriendlyBases: repairFriendlyBases,
+    pickWaveTarget: pickWaveTarget,
+    pickBlastAim: pickBlastAim,
+    enemyFocusTeam: enemyFocusTeam,
     playerSuperType: playerSuperType,
     setPaused: setPaused,
     togglePause: togglePause,
@@ -3921,7 +4059,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     teamColor: teamColor,
     teamName: teamName,
     astar: function (sx, sy, tx, ty, fly) { return astar(state.map, sx, sy, tx, ty, fly); },
-    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD, BURROW_CD: BURROW_CD, TSAR_CD: TSAR_CD, BURROW_RADIUS: BURROW_RADIUS, TSAR_RADIUS: TSAR_RADIUS, BURROW_UNIT_DMG: BURROW_UNIT_DMG, BURROW_TANK_DMG: BURROW_TANK_DMG, TSAR_UNIT_DMG: TSAR_UNIT_DMG, TSAR_TANK_DMG: TSAR_TANK_DMG, ENEMY_STORM_TEAM_A: ENEMY_STORM_TEAM_A, ENEMY_STORM_TEAM_B: ENEMY_STORM_TEAM_B }
+    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD, BURROW_CD: BURROW_CD, TSAR_CD: TSAR_CD, BURROW_RADIUS: BURROW_RADIUS, TSAR_RADIUS: TSAR_RADIUS, BURROW_UNIT_DMG: BURROW_UNIT_DMG, BURROW_TANK_DMG: BURROW_TANK_DMG, TSAR_UNIT_DMG: TSAR_UNIT_DMG, TSAR_TANK_DMG: TSAR_TANK_DMG, ENEMY_STORM_TEAM_A: ENEMY_STORM_TEAM_A, ENEMY_STORM_TEAM_B: ENEMY_STORM_TEAM_B, ENEMY_STORM_CD: ENEMY_STORM_CD, ENEMY_STORM_FIRST: ENEMY_STORM_FIRST, REPAIR_HEAL: REPAIR_HEAL, REPAIR_CD: REPAIR_CD }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
