@@ -180,6 +180,60 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   touch-action: none;
   box-shadow: 0 2px 10px rgba(0,0,0,0.45);
 }
+#skill-timers {
+  position: absolute;
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  top: 8px;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  min-width: 210px;
+  max-width: min(280px, 42%);
+}
+.skill-timers-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f3d27a;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 4px #000;
+  padding: 0 2px 2px;
+}
+.skill-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #888;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #f2f0e4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.66);
+}
+.skill-timer .skill-who {
+  flex: 0 0 auto;
+  min-width: 2.6em;
+}
+.skill-timer .skill-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #e8e4d8;
+}
+.skill-timer .skill-cd {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  color: #f3d27a;
+}
+.skill-timer.ready .skill-cd { color: #8fd18f; }
+.skill-timer.dead { opacity: 0.55; filter: grayscale(0.3); }
+.skill-timer.dead .skill-cd { color: #b8b0a0; }
 #hint {
   position: absolute;
   left: 50%;
@@ -472,7 +526,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     <div class="howto">
       <b>怎么玩：</b>点选自己的单位，再点空地让它们移动，点敌人进行攻击。手指短拖可以推地图（不会误触发点选），在空地上按住再拖可以框选，也可以用下方的「推图 / 框选」切换。地图更大，一共有 6 个基地，请拖动推图或点小地图查看全场。<br>
       点「建设基地」来建造。先建<b>发电厂</b>和<b>矿石精炼厂</b>，矿车会自动采矿换信用点。电力不够时生产会变慢。<br>
-      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。另外你和队友还有「钻地弹」（约核弹三分之一威力，冷却 35 秒）和「沙皇氢弹」（核弹五倍威力，冷却 100 秒）；沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。这两个武器只有你和队友能用。对面的绿军和紫军会使用闪电风暴（开局后至少 5 分钟才能第一次放，之后也要等 5 分钟才能再放），黄军和棕军没有超级武器。超级武器只会打击敌方联盟，不会误伤队友。四个对手会分头进攻你和队友，既会打主基地，也会打其他建筑和单位，不会所有人一起只盯你的主基地。点「修复基地」可以给你和队友的所有建筑各恢复 500 生命（不超过满血，冷却 50 秒）。<br>
+      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。盟军点「闪电风暴」、苏军点「核弹」，再点地图可以打击选定区域（冷却 45 秒）。另外你和队友还有「钻地弹」（约核弹三分之一威力，冷却 35 秒）和「沙皇氢弹」（核弹五倍威力，冷却 45 秒）；沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。这两个武器只有你和队友能用。对面的绿军和紫军会使用闪电风暴（开局后要等 1 分钟才能第一次放，之后也要等 1 分钟才能再放），黄军和棕军没有超级武器。画面上会用各自的颜色显示队友和绿军、紫军的技能倒计时，冷却中显示剩余秒数，好了会显示「就绪」，暂停时倒计时也会停住。超级武器只会打击敌方联盟，不会误伤队友。四个对手会分头进攻你和队友，既会打主基地，也会打其他建筑和单位，不会所有人一起只盯你的主基地。点「修复基地」可以给你和队友的所有建筑各恢复 500 生命（不超过满血，冷却 50 秒）。<br>
       <b>摧毁敌方四位对手的全部建筑才算获胜</b>，你和队友的全部建筑都没了则失败。
       <span class="disclaimer">本游戏是非官方致敬作品，不是官方《红色警戒 2》。</span>
     </div>
@@ -504,6 +558,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     <div id="stage">
       <canvas id="cv"></canvas>
       <canvas id="minimap" width="148" height="110"></canvas>
+      <div id="skill-timers" aria-label="技能倒计时"></div>
       <div id="hint"></div>
       <div id="pause-mask"><div class="pause-title">已暂停</div><button type="button" id="btn-resume-big">继续</button></div>
     </div>
@@ -571,7 +626,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   var ENERGY_GAIN = 800;
   var ENERGY_CD = 25;
   var BURROW_CD = 35;
-  var TSAR_CD = 100;
+  var TSAR_CD = 45;
   var BURROW_RADIUS = 5.5 * TILE;
   var TSAR_RADIUS = 10 * TILE;
   var BURROW_UNIT_DMG = NUKE_UNIT_DMG / 3;
@@ -580,8 +635,10 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   var TSAR_TANK_DMG = NUKE_TANK_DMG * 5;
   var ENEMY_STORM_TEAM_A = 2;
   var ENEMY_STORM_TEAM_B = 3;
-  var ENEMY_STORM_CD = 300;
-  var ENEMY_STORM_FIRST = 300;
+  var ENEMY_STORM_CD = 60;
+  var ENEMY_STORM_FIRST = 60;
+  var ALLY_BURROW_FIRST = 70;
+  var ALLY_TSAR_FIRST = 160;
   var REPAIR_HEAL = 500;
   var REPAIR_CD = 50;
 
@@ -662,7 +719,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   }
 
   function makeAiState(stagger, team) {
-    var stormCd = enemyCanStorm(team) ? ENEMY_STORM_CD : 0;
+    var stormCd = enemyCanStorm(team) ? ENEMY_STORM_FIRST : 0;
     return { t: 0, buildCd: 4 + (stagger || 0), waveT: 90 + (stagger || 0) * 8, waveN: 0, defend: false, placeTries: 0, stormCd: stormCd, burrowCd: 0, tsarCd: 0, superRetry: 0 };
   }
 
@@ -2009,11 +2066,11 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (!findBase(team) || state.ended || ai.superRetry > 0) return;
     var aim;
     if (team === ALLY_TEAM) {
-      if (ai.t >= 160 && ai.tsarCd <= 0) {
+      if (ai.t >= ALLY_TSAR_FIRST && ai.tsarCd <= 0) {
         aim = pickBlastAim(team, superRadius('tsar'), 3);
         if (aim) { fireSuper(aim.x, aim.y, 'tsar', team); return; }
         ai.superRetry = 5;
-      } else if (ai.t >= 70 && ai.burrowCd <= 0) {
+      } else if (ai.t >= ALLY_BURROW_FIRST && ai.burrowCd <= 0) {
         aim = pickBlastAim(team, superRadius('burrow'), 2);
         if (aim) { fireSuper(aim.x, aim.y, 'burrow', team); return; }
         ai.superRetry = 5;
@@ -2273,6 +2330,82 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     if (kind === 'nuke') return team === PLAYER_TEAM;
     return false;
   }
+  function firstSuperDelay(team, kind) {
+    if (team === ALLY_TEAM && kind === 'burrow') return ALLY_BURROW_FIRST;
+    if (team === ALLY_TEAM && kind === 'tsar') return ALLY_TSAR_FIRST;
+    if (kind === 'storm' && enemyCanStorm(team)) return ENEMY_STORM_FIRST;
+    return 0;
+  }
+  function effectiveSuperWait(team, kind) {
+    var ai, cd, first;
+    if (!state) return 0;
+    if (team === PLAYER_TEAM) return playerCd(kind);
+    ai = state.ai && state.ai[team];
+    if (!ai) return 0;
+    cd = aiSuperCd(team, kind);
+    first = firstSuperDelay(team, kind);
+    return Math.max(cd, Math.max(0, first - (ai.t || 0)));
+  }
+  function formatTimerSecs(sec) {
+    if (sec <= 0) return '就绪';
+    return Math.ceil(sec) + '秒';
+  }
+  function skillTimerSpecs() {
+    return [
+      { team: ALLY_TEAM, kind: 'burrow' },
+      { team: ALLY_TEAM, kind: 'tsar' },
+      { team: ENEMY_STORM_TEAM_A, kind: 'storm' },
+      { team: ENEMY_STORM_TEAM_B, kind: 'storm' }
+    ];
+  }
+  function skillTimerRows() {
+    var rows = [], i, spec, pal, dead, wait;
+    if (!state || state.mode === 'menu') return rows;
+    var specs = skillTimerSpecs();
+    for (i = 0; i < specs.length; i++) {
+      spec = specs[i];
+      pal = TEAM_PALETTE[spec.team] || TEAM_PALETTE[0];
+      dead = !findBase(spec.team);
+      wait = dead ? 0 : effectiveSuperWait(spec.team, spec.kind);
+      rows.push({
+        team: spec.team,
+        kind: spec.kind,
+        name: teamName(spec.team),
+        skill: superLabel(spec.kind),
+        wait: wait,
+        ready: !dead && wait <= 0,
+        dead: dead,
+        mid: pal.mid,
+        light: pal.light,
+        dark: pal.dark,
+        text: dead ? '出局' : formatTimerSecs(wait)
+      });
+    }
+    return rows;
+  }
+  function updateSkillTimers() {
+    var box = $('skill-timers');
+    if (!box) return;
+    if (!state || state.mode === 'menu') {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'flex';
+    var rows = skillTimerRows();
+    var html = '<div class="skill-timers-title">技能倒计时</div>';
+    var i, r, cls;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      cls = 'skill-timer' + (r.ready ? ' ready' : '') + (r.dead ? ' dead' : '');
+      html += '<div class="' + cls + '" style="border-color:' + r.light + '">';
+      html += '<span class="skill-who" style="color:' + r.light + '">' + r.name + '</span>';
+      html += '<span class="skill-name">' + r.skill + '</span>';
+      html += '<span class="skill-cd">' + r.text + '</span>';
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  }
 
   function giveEnergy() {
     if (!state || state.ended || state.mode !== 'play') return false;
@@ -2527,6 +2660,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     updateOneSuperButton(btnTsar, '沙皇氢弹', 'tsar');
     updateEnergyButton();
     updateRepairButton();
+    updateSkillTimers();
   }
 
   /* ---------- input / camera ---------- */
@@ -4038,6 +4172,10 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     applySuperDamage: applySuperDamage,
     canUseSuper: canUseSuper,
     enemyCanStorm: enemyCanStorm,
+    firstSuperDelay: firstSuperDelay,
+    effectiveSuperWait: effectiveSuperWait,
+    skillTimerRows: skillTimerRows,
+    updateSkillTimers: updateSkillTimers,
     superCdDuration: superCdDuration,
     playerCd: playerCd,
     unitBlastDamage: unitBlastDamage,
@@ -4059,7 +4197,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     teamColor: teamColor,
     teamName: teamName,
     astar: function (sx, sy, tx, ty, fly) { return astar(state.map, sx, sy, tx, ty, fly); },
-    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD, BURROW_CD: BURROW_CD, TSAR_CD: TSAR_CD, BURROW_RADIUS: BURROW_RADIUS, TSAR_RADIUS: TSAR_RADIUS, BURROW_UNIT_DMG: BURROW_UNIT_DMG, BURROW_TANK_DMG: BURROW_TANK_DMG, TSAR_UNIT_DMG: TSAR_UNIT_DMG, TSAR_TANK_DMG: TSAR_TANK_DMG, ENEMY_STORM_TEAM_A: ENEMY_STORM_TEAM_A, ENEMY_STORM_TEAM_B: ENEMY_STORM_TEAM_B, ENEMY_STORM_CD: ENEMY_STORM_CD, ENEMY_STORM_FIRST: ENEMY_STORM_FIRST, REPAIR_HEAL: REPAIR_HEAL, REPAIR_CD: REPAIR_CD }
+    constants: { TILE: TILE, MAP_W: MAP_W, MAP_H: MAP_H, UNIT_CAP: UNIT_CAP, TEAM_COUNT: TEAM_COUNT, FRIENDLY_ATK: FRIENDLY_ATK, FRIENDLY_TAKEN: FRIENDLY_TAKEN, BUILDINGS: BUILDINGS, UNITS: UNITS, NUKE_CD: NUKE_CD, NUKE_RADIUS: NUKE_RADIUS, STORM_RADIUS: STORM_RADIUS, NUKE_UNIT_DMG: NUKE_UNIT_DMG, NUKE_TANK_DMG: NUKE_TANK_DMG, STORM_UNIT_DMG: STORM_UNIT_DMG, STORM_TANK_DMG: STORM_TANK_DMG, ENERGY_GAIN: ENERGY_GAIN, ENERGY_CD: ENERGY_CD, BURROW_CD: BURROW_CD, TSAR_CD: TSAR_CD, BURROW_RADIUS: BURROW_RADIUS, TSAR_RADIUS: TSAR_RADIUS, BURROW_UNIT_DMG: BURROW_UNIT_DMG, BURROW_TANK_DMG: BURROW_TANK_DMG, TSAR_UNIT_DMG: TSAR_UNIT_DMG, TSAR_TANK_DMG: TSAR_TANK_DMG, ENEMY_STORM_TEAM_A: ENEMY_STORM_TEAM_A, ENEMY_STORM_TEAM_B: ENEMY_STORM_TEAM_B, ENEMY_STORM_CD: ENEMY_STORM_CD, ENEMY_STORM_FIRST: ENEMY_STORM_FIRST, ALLY_BURROW_FIRST: ALLY_BURROW_FIRST, ALLY_TSAR_FIRST: ALLY_TSAR_FIRST, REPAIR_HEAL: REPAIR_HEAL, REPAIR_CD: REPAIR_CD }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
