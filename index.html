@@ -236,6 +236,46 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
 .skill-timer.building .skill-cd { color: #f3d27a; }
 .skill-timer.dead { opacity: 0.55; filter: grayscale(0.3); }
 .skill-timer.dead .skill-cd { color: #b8b0a0; }
+.tech-tree-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.tech-tree-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 2px solid #c9a84c;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #f2f0e4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.66);
+}
+.tech-tree-row .tech-who {
+  font-size: 15px;
+  font-weight: 800;
+}
+.tech-tree-row .tech-piece {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 22px;
+}
+.tech-tree-row .tech-piece b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.tech-tree-row .tech-piece b.ready { color: #8fd18f; }
+.tech-tree-row .tech-piece b.building { color: #f3d27a; }
+.tech-tree-row .tech-piece b.unbuilt { color: #c8c0a8; }
 #hint {
   position: absolute;
   left: 50%;
@@ -535,7 +575,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     <div class="howto">
       <b>怎么玩：</b>点选自己的单位，再点空地让它们移动，点敌人进行攻击。手指短拖可以推地图（不会误触发点选），在空地上按住再拖可以框选，也可以用下方的「推图 / 框选」切换。地图更大，一共有 6 个基地，请拖动推图或点小地图查看全场。<br>
       点「建设基地」来建造。先建<b>发电厂</b>和<b>矿石精炼厂</b>，矿车会自动采矿换信用点。电力不够时生产会变慢。<br>
-      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。要想用超级武器，必须先在地图上造出对应的建筑：<b>天气控制器</b>才能发闪电风暴（2000 信用，建造 30 秒），<b>核弹发射井</b>才能发核弹（2200 信用，建造 30 秒），<b>钻地站</b>才能发钻地弹（1800 信用，建造 25 秒，威力约核弹三分之一），<b>沙皇核弹井</b>才能发沙皇氢弹（3500 信用，建造 60 秒，造起来特别慢，威力是核弹的五倍）。盟军和苏军都可以建造这四种建筑、使用这四种武器。建筑造好后，闪电风暴、核弹和沙皇氢弹还要再装填 45 秒才能第一次发射，之后也是 45 秒一次；钻地弹装填 35 秒。沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。建筑被毁掉后就不能再发射，需要重新建造并重新装填。队友也会去造钻地站和沙皇核弹井（有余力时也可能造天气控制器或核弹发射井），绿军和紫军会先造天气控制器再放闪电风暴；黄军和棕军没有超级武器。画面左边会用各自的颜色显示队友和绿军、紫军的技能状态：还没造好显示「未建造」，装填中显示剩余秒数，好了显示「就绪」，暂停时建造和倒计时都会停住。超级武器只会打击敌方联盟，不会误伤队友。四个对手会分头进攻你和队友，既会打主基地，也会打其他建筑和单位，不会所有人一起只盯你的主基地。点「修复基地」可以给你和队友的所有建筑各恢复 500 生命（不超过满血，冷却 50 秒）。<br>
+      这是升级版：你和一名 AI 队友结成联盟，对面有四位对手也结成联盟（2 对 4）。队友会自己造兵、攻击敌人，并尽量保护你。我方（你和队友）攻击力是 1.5 倍，防御力是 2 倍（受伤减半）；四个对手是正常倍率。点「加精力」可以立刻获得一些信用点，方便造兵造坦克（冷却 25 秒）。要想用超级武器，必须先按顺序造科技建筑：先造<b>作战实验室</b>（2200 信用，建造 30 秒，主基地还在时就能开始造），实验室造好后才能造<b>机场</b>（2400 信用，建造 35 秒，也能生产战斗机）。没造好作战实验室时，机场按钮会锁住并提示「要先造作战实验室」。机场造好后，才能建造超级武器建筑：<b>天气控制器</b>才能发闪电风暴（2000 信用，建造 30 秒），<b>核弹发射井</b>才能发核弹（2200 信用，建造 30 秒），<b>钻地站</b>才能发钻地弹（1800 信用，建造 25 秒，威力约核弹三分之一），<b>沙皇核弹井</b>才能发沙皇氢弹（3500 信用，建造 60 秒，造起来特别慢，威力是核弹的五倍）。没造好机场时，这四座超级武器建筑的按钮都会锁住并提示「要先造机场」。盟军和苏军都可以建造这四种建筑、使用这四种武器。建筑造好后，闪电风暴、核弹和沙皇氢弹还要再装填 45 秒才能第一次发射，之后也是 45 秒一次；钻地弹装填 35 秒。沙皇氢弹一发最多把对方联盟打到只剩一座建筑，不能直接获胜。机场被毁掉后，就不能再新建超级武器建筑；已经造好的超级武器如果还在，仍可以继续使用。超级武器建筑被毁掉后就不能再发射，需要重新按「作战实验室 → 机场 → 超级武器建筑」的顺序建造并重新装填。你、队友，以及会用超级武器的绿军和紫军，都要走同一条科技树，不会跳过前置建筑就拥有超级武器。队友会先造作战实验室和机场，再造钻地站和沙皇核弹井（有余力时也可能造天气控制器或核弹发射井）；绿军和紫军也会先造作战实验室和机场，再造天气控制器放闪电风暴；黄军和棕军没有超级武器。画面左边会清楚显示作战实验室和机场的状态：还没造显示「未建造」，正在建造显示剩余秒数，造好了显示「已建成」。左边还会用各自的颜色显示队友和绿军、紫军的技能状态：还没造好显示「未建造」，装填中显示剩余秒数，好了显示「就绪」，暂停时建造和倒计时都会停住。超级武器只会打击敌方联盟，不会误伤队友。四个对手会分头进攻你和队友，既会打主基地，也会打其他建筑和单位，不会所有人一起只盯你的主基地。点「修复基地」可以给你和队友的所有建筑各恢复 500 生命（不超过满血，冷却 50 秒）。<br>
       <b>摧毁敌方四位对手的全部建筑才算获胜</b>，你和队友的全部建筑都没了则失败。
       <span class="disclaimer">本游戏是非官方致敬作品，不是官方《红色警戒 2》。</span>
     </div>
@@ -657,14 +697,15 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     refinery: { name: '矿石精炼厂', w: 3, h: 2, hp: 1100, cost: 800,  time: 12, power: -50, buildable: true, givesMiner: true },
     barracks: { name: '兵营',     w: 2, h: 2, hp: 850,  cost: 500,  time: 8,  power: -20, buildable: true },
     factory:  { name: '战车工厂', w: 3, h: 2, hp: 1100, cost: 800,  time: 12, power: -30, buildable: true },
-    airfield: { name: '机场',     w: 3, h: 2, hp: 950,  cost: 1000, time: 14, power: -40, buildable: true },
+    lab:      { name: '作战实验室', w: 3, h: 2, hp: 1100, cost: 2200, time: 30, power: -50, buildable: true },
+    airfield: { name: '机场',     w: 3, h: 2, hp: 1000, cost: 2400, time: 35, power: -40, buildable: true },
     tower:    { name: '防御塔',   w: 2, h: 2, hp: 560,  cost: 500,  time: 8,  power: -15, buildable: true, range: 190, damage: 16, cooldown: 0.7 },
     weather:  { name: '天气控制器', w: 3, h: 2, hp: 900,  cost: 2000, time: 30, power: -60, buildable: true, superKind: 'storm' },
     silo:     { name: '核弹发射井', w: 2, h: 3, hp: 1000, cost: 2200, time: 30, power: -60, buildable: true, superKind: 'nuke' },
     burrowStation: { name: '钻地站', w: 2, h: 2, hp: 850, cost: 1800, time: 25, power: -40, buildable: true, superKind: 'burrow' },
     tsarSilo: { name: '沙皇核弹井', w: 3, h: 3, hp: 1300, cost: 3500, time: 60, power: -80, buildable: true, superKind: 'tsar' }
   };
-  var BUILD_ORDER = ['power', 'refinery', 'barracks', 'factory', 'airfield', 'tower', 'weather', 'silo', 'burrowStation', 'tsarSilo'];
+  var BUILD_ORDER = ['power', 'refinery', 'barracks', 'factory', 'lab', 'airfield', 'tower', 'weather', 'silo', 'burrowStation', 'tsarSilo'];
   var SUPER_BUILDING = { storm: 'weather', nuke: 'silo', burrow: 'burrowStation', tsar: 'tsarSilo' };
   var SUPER_KINDS = ['storm', 'nuke', 'burrow', 'tsar'];
 
@@ -1210,6 +1251,42 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     return out;
   }
 
+  function hasReadyBuilding(team, type) {
+    return listBuildings(team, type, true).length > 0;
+  }
+
+  function buildingPrereq(type) {
+    if (type === 'airfield') return 'lab';
+    if (BUILDINGS[type] && BUILDINGS[type].superKind) return 'airfield';
+    return null;
+  }
+
+  function buildLockReason(team, type) {
+    if (type === 'lab' && !findBase(team)) return '要先保住主基地';
+    if (type === 'airfield' && !hasReadyBuilding(team, 'lab')) return '要先造作战实验室';
+    if (BUILDINGS[type] && BUILDINGS[type].superKind && !hasReadyBuilding(team, 'airfield')) return '要先造机场';
+    return null;
+  }
+
+  function canStartBuild(team, type) {
+    return !buildLockReason(team, type);
+  }
+
+  function techBuildingStatus(team, type) {
+    var def = BUILDINGS[type];
+    var list, i, b, best = null, wait;
+    if (!state || !def) return { state: 'missing', wait: 0, text: '未建造' };
+    list = listBuildings(team, type, false);
+    if (!list.length) return { state: 'missing', wait: 0, text: '未建造' };
+    for (i = 0; i < list.length; i++) {
+      if (list[i].built >= 1) return { state: 'ready', wait: 0, text: '已建成' };
+      if (!best || list[i].built > best.built) best = list[i];
+    }
+    b = best;
+    wait = (1 - b.built) * (b.buildTime || def.time || 0);
+    return { state: 'building', wait: wait, text: '建造中 ' + Math.ceil(wait) + '秒' };
+  }
+
   function spawnPoint(b) {
     var def = BUILDINGS[b.type];
     var tx = b.tx + def.w;
@@ -1362,6 +1439,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   function tryPlace(team, type, tx, ty) {
     var def = BUILDINGS[type];
     if (!def || !def.buildable) return false;
+    if (!canStartBuild(team, type)) return false;
     if (def.superKind && listBuildings(team, type, false).length) return false;
     if (!canAfford(team, def.cost)) return false;
     if (!canPlace(team, type, tx, ty)) return false;
@@ -1836,6 +1914,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
 
   function aiTryBuild(team, type) {
     var def = BUILDINGS[type];
+    if (!canStartBuild(team, type)) return false;
     if (!canAfford(team, def.cost)) return false;
     if (computePower(team).low && type !== 'power') return false;
     var p = BUILDINGS[type] && BUILDINGS[type].superKind ? findAiSuperPlace(team, type) : findAiPlace(team, type);
@@ -1905,6 +1984,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
   function aiTryBuildSuper(team, type, reserve) {
     var def = BUILDINGS[type];
     if (!def || !def.superKind) return false;
+    if (!canStartBuild(team, type)) return false;
     if (listBuildings(team, type, false).length) return false;
     if (state.teams[team].credits < def.cost + (reserve || 0)) return false;
     if (computePower(team).low) return false;
@@ -2050,8 +2130,11 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     var nRef = listBuildings(team, 'refinery', false).length;
     var nBar = listBuildings(team, 'barracks', false).length;
     var nFac = listBuildings(team, 'factory', false).length;
+    var nLab = listBuildings(team, 'lab', false).length;
     var nAir = listBuildings(team, 'airfield', false).length;
     var nTow = listBuildings(team, 'tower', false).length;
+    var labReady = hasReadyBuilding(team, 'lab');
+    var airReady = hasReadyBuilding(team, 'airfield');
     var pw = computePower(team);
     var cred = state.teams[team].credits;
     var miners = countUnitType(team, 'miner');
@@ -2065,10 +2148,11 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       if (!built && nRef < 2 && ai.t > 90 && cred > 1400) built = aiTryBuild(team, 'refinery');
       if (!built && nBar < 1 && nPower >= 1) built = aiTryBuild(team, 'barracks');
       if (!built && nFac < 1 && nBar >= 1) built = aiTryBuild(team, 'factory');
-      if (!built && nAir < 1 && nFac >= 1 && ai.t > 100) built = aiTryBuild(team, 'airfield');
+      if (!built && nLab < 1 && findBase(team) && (nFac >= 1 || (nBar >= 1 && ai.t > 50))) built = aiTryBuild(team, 'lab');
+      if (!built && nAir < 1 && labReady && (nFac >= 1 || ai.t > 80)) built = aiTryBuild(team, 'airfield');
       if (!built && nTow < (isAlly ? 3 : 2) && nFac >= 1 && cred > 900) built = aiTryBuild(team, 'tower');
       if (!built && nPower < 3 && cred > 800) built = aiTryBuild(team, 'power');
-      if (!built && nFac >= 1) {
+      if (!built && airReady) {
         if (isAlly) {
           if (!listBuildings(team, 'burrowStation', false).length && ai.t > 80) built = aiTryBuildSuper(team, 'burrowStation', 700);
           if (!built && !listBuildings(team, 'tsarSilo', false).length && ai.t > 140) built = aiTryBuildSuper(team, 'tsarSilo', 800);
@@ -2492,6 +2576,34 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     }
     return rows;
   }
+  function techStatusText(team, type) {
+    var st = techBuildingStatus(team, type);
+    if (st.state === 'missing' && type === 'airfield' && !hasReadyBuilding(team, 'lab')) return { text: '要先造作战实验室', cls: 'unbuilt' };
+    if (st.state === 'ready') return { text: st.text, cls: 'ready' };
+    if (st.state === 'building') return { text: st.text, cls: 'building' };
+    return { text: st.text, cls: 'unbuilt' };
+  }
+
+  function techTreeRowHtml(team) {
+    var pal = TEAM_PALETTE[team] || TEAM_PALETTE[0];
+    var lab = techStatusText(team, 'lab');
+    var air = techStatusText(team, 'airfield');
+    var html = '<div class="tech-tree-row" style="border-color:' + pal.light + '">';
+    html += '<span class="tech-who" style="color:' + pal.light + '">' + (team === PLAYER_TEAM ? '我方' : teamName(team)) + '</span>';
+    html += '<div class="tech-piece"><span>作战实验室</span><b class="' + lab.cls + '">' + lab.text + '</b></div>';
+    html += '<div class="tech-piece"><span>机场</span><b class="' + air.cls + '">' + air.text + '</b></div>';
+    html += '</div>';
+    return html;
+  }
+
+  function techTreePanelHtml() {
+    var html = '<div class="tech-tree-card"><div class="skill-timers-title">科技树</div>';
+    html += techTreeRowHtml(PLAYER_TEAM);
+    html += techTreeRowHtml(ALLY_TEAM);
+    html += '</div>';
+    return html;
+  }
+
   function updateSkillTimers() {
     var box = $('skill-timers');
     if (!box) return;
@@ -2502,7 +2614,8 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     }
     box.style.display = 'flex';
     var rows = skillTimerRows();
-    var html = '<div class="skill-timers-title">技能倒计时</div>';
+    var html = techTreePanelHtml();
+    html += '<div class="skill-timers-title">技能倒计时</div>';
     var i, r, cls;
     for (i = 0; i < rows.length; i++) {
       r = rows[i];
@@ -2754,7 +2867,7 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       btn.disabled = true;
       btn.className = 'off';
       btn.textContent = readyLabel + ' 未建造';
-      btn.title = '需要先建造' + bName;
+      btn.title = hasReadyBuilding(PLAYER_TEAM, 'airfield') ? ('需要先建造' + bName) : '要先造机场';
     } else if (st.wait > 0) {
       btn.disabled = true;
       btn.className = 'off';
@@ -3144,13 +3257,17 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
         k = BUILD_ORDER[i];
         def = BUILDINGS[k];
         var haveSuper = !!(def.superKind && listBuildings(0, k, false).length);
-        var lack = !canAfford(0, def.cost);
-        var dis = lack || haveSuper;
-        var why = haveSuper ? (listBuildings(0, k, true).length ? '已建成' : '已在建造') : (lack ? '信用点不足' : (def.name + '  ' + def.cost + ' 信用，建造 ' + def.time + '秒'));
-        var costLab = haveSuper ? why : (def.cost + ' 信用 · ' + def.time + '秒');
-        var btn = makeCmd(def.name, costLab, 'building' + (def.superKind ? ' super' : ''), dis, why, (function (type) {
+        var lock = buildLockReason(0, k);
+        var lack = !lock && !haveSuper && !canAfford(0, def.cost);
+        var dis = !!lock || lack || haveSuper;
+        var why = lock ? lock : (haveSuper ? (listBuildings(0, k, true).length ? '已建成' : '已在建造') : (lack ? '信用点不足' : (def.name + '  ' + def.cost + ' 信用，建造 ' + def.time + '秒')));
+        var costLab = lock ? lock : (haveSuper ? why : (def.cost + ' 信用 · ' + def.time + '秒'));
+        var btnCls = 'building' + (k === 'lab' ? ' tech' : '') + (def.superKind ? ' super' : '');
+        var btn = makeCmd(def.name, costLab, btnCls, dis, why, (function (type) {
           return function () {
             var d = BUILDINGS[type];
+            var locked = buildLockReason(0, type);
+            if (locked) { showHint(locked, 1.8); return; }
             if (d.superKind && listBuildings(0, type, false).length) {
               showHint(d.name + (listBuildings(0, type, true).length ? '已经建成' : '正在建造'), 1.6);
               return;
@@ -3471,6 +3588,25 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
       ctx.fillStyle = '#333';
       ctx.fillRect(cx - 16, cy + 2, 8, 8);
       ctx.fillRect(cx + 8, cy + 2, 8, 8);
+    } else if (b.type === 'lab') {
+      ctx.fillStyle = '#d8e8f4';
+      ctx.fillRect(cx - 16, cy - 4, 32, 16);
+      ctx.strokeStyle = '#f3d27a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 12, 9, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 12);
+      ctx.lineTo(cx, cy - 2);
+      ctx.stroke();
+      ctx.fillStyle = light;
+      ctx.fillRect(cx - 10, cy, 7, 8);
+      ctx.fillRect(cx + 3, cy, 7, 8);
+      ctx.fillStyle = '#f3d27a';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 12, 3, 0, Math.PI * 2);
+      ctx.fill();
     } else if (b.type === 'airfield') {
       ctx.fillStyle = '#d0d8e0';
       ctx.beginPath();
@@ -4336,6 +4472,14 @@ button { font-family: inherit; cursor: pointer; -webkit-user-select: none; user-
     tryPlace: tryPlace,
     tryQueue: tryQueue,
     canPlace: canPlace,
+    canStartBuild: canStartBuild,
+    buildLockReason: buildLockReason,
+    hasReadyBuilding: hasReadyBuilding,
+    buildingPrereq: buildingPrereq,
+    techBuildingStatus: techBuildingStatus,
+    techStatusText: techStatusText,
+    techTreePanelHtml: techTreePanelHtml,
+    listBuildings: listBuildings,
     computePower: computePower,
     spawnBuilding: spawnBuilding,
     spawnUnit: spawnUnit,
